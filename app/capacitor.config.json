@@ -1,0 +1,6 @@
+{
+  "appId": "ni.mineros.inventario",
+  "appName": "Inventario HEMCO",
+  "webDir": "www",
+  "server": { "androidScheme": "https" }
+}

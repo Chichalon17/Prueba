@@ -1,0 +1,130 @@
+# Publica todo al subir cambios a main:
+#  1) servidor (Cloudflare Worker + base D1, con migraciones y primer admin)
+#  2) app web PWA (Cloudflare Pages) -> para iPhone (Safari) y PC
+#  3) APK de Android -> en la sección Releases del repositorio
+# Secretos necesarios (Settings > Secrets and variables > Actions):
+#  CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, JWT_SECRET, ADMIN_USER, ADMIN_PASSWORD
+name: Publicar
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+  CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+jobs:
+  servidor:
+    runs-on: ubuntu-latest
+    outputs:
+      api_url: ${{ steps.deploy.outputs.api_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: ¿Hay cuenta de Cloudflare conectada?
+        id: check
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "Falta CLOUDFLARE_API_TOKEN: se omite el servidor"; echo "skip=1" >> $GITHUB_OUTPUT; fi
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.skip != '1'
+        with: { node-version: 22 }
+      - uses: astral-sh/setup-uv@v5
+        if: steps.check.outputs.skip != '1'
+      - name: Crear la base D1 si no existe y poner su id
+        if: steps.check.outputs.skip != '1'
+        working-directory: backend
+        run: |
+          ID=$(npx -y wrangler@latest d1 list --json | python3 -c "import sys,json;print(next((d['uuid'] for d in json.load(sys.stdin) if d['name']=='inventario-hemco'),''))")
+          if [ -z "$ID" ]; then
+            npx -y wrangler@latest d1 create inventario-hemco
+            ID=$(npx -y wrangler@latest d1 list --json | python3 -c "import sys,json;print(next(d['uuid'] for d in json.load(sys.stdin) if d['name']=='inventario-hemco'))")
+          fi
+          sed -i "s/REEMPLAZAR_CON_EL_ID_DE_TU_BASE_D1/$ID/" wrangler.toml
+      - name: Aplicar migraciones (esquema + inventario inicial)
+        if: steps.check.outputs.skip != '1'
+        working-directory: backend
+        run: npx -y wrangler@latest d1 migrations apply inventario-hemco --remote
+      - name: Crear el primer administrador (solo si no hay ninguno)
+        if: steps.check.outputs.skip != '1'
+        working-directory: backend
+        env:
+          ADMIN_USER: ${{ secrets.ADMIN_USER }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+        run: |
+          N=$(npx -y wrangler@latest d1 execute inventario-hemco --remote --json --command "SELECT COUNT(*) AS n FROM users WHERE role='admin' AND username<>'sistema'" | python3 -c "import sys,json;print(json.load(sys.stdin)[0]['results'][0]['n'])")
+          if [ "$N" = "0" ] && [ -n "$ADMIN_USER" ]; then
+            python3 scripts/create_admin.py "$ADMIN_USER" "Administrador" "$ADMIN_PASSWORD" > /tmp/admin.sql
+            npx -y wrangler@latest d1 execute inventario-hemco --remote --file /tmp/admin.sql
+          fi
+      - name: Publicar el servidor
+        id: deploy
+        if: steps.check.outputs.skip != '1'
+        working-directory: backend
+        env:
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+        run: |
+          uv run pywrangler deploy | tee /tmp/deploy.log
+          echo "$JWT_SECRET" | npx -y wrangler@latest secret put JWT_SECRET
+          URL=$(grep -oE 'https://[a-zA-Z0-9.-]+\.workers\.dev' /tmp/deploy.log | head -1)
+          echo "api_url=$URL" >> $GITHUB_OUTPUT
+          curl -fsS "$URL/api/health"
+
+  web:
+    needs: servidor
+    if: needs.servidor.outputs.api_url != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Apuntar la app al servidor
+        run: sed -i "s#^export const DEFAULT_API = .*#export const DEFAULT_API = \"${{ needs.servidor.outputs.api_url }}\";#" app/www/js/config.js
+      - name: Publicar en Cloudflare Pages
+        run: |
+          npx -y wrangler@latest pages project create inventario-hemco --production-branch main || true
+          npx -y wrangler@latest pages deploy app/www --project-name inventario-hemco --branch main
+
+  apk:
+    needs: servidor
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Apuntar la app al servidor
+        if: needs.servidor.outputs.api_url != ''
+        run: sed -i "s#^export const DEFAULT_API = .*#export const DEFAULT_API = \"${{ needs.servidor.outputs.api_url }}\";#" app/www/js/config.js
+      - name: Preparar proyecto Android
+        working-directory: app
+        run: |
+          npm ci
+          npm run vendor
+          npx cap add android
+          # Permiso de cámara para el escáner
+          sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.CAMERA" />#' android/app/src/main/AndroidManifest.xml
+          # Ícono con el diente de león
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          for d in android/app/src/main/res/mipmap-*; do
+            cp www/icons/icon-192.png "$d/ic_launcher.png"; cp www/icons/icon-192.png "$d/ic_launcher_round.png"
+          done
+          npx cap sync android
+      - name: Compilar APK
+        working-directory: app/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../../Inventario-HEMCO.apk
+      - name: Subir APK a Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete apk --yes --cleanup-tag || true
+          gh release create apk Inventario-HEMCO.apk --title "Inventario HEMCO (Android)" \
+            --notes "APK generada automáticamente desde el commit ${GITHUB_SHA::7}. Descargala en el teléfono y abrila para instalar."

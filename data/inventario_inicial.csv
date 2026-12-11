@@ -1,0 +1,277 @@
+pagina,ubicacion,estante,articulo,cantidad,salidas_anotadas,nota,revisar
+005,SIN LOCKER (pág. 005-011),Estante 8,VDF ACS580-01-033A-4 ABB 20 HP,1,,,
+005,SIN LOCKER (pág. 005-011),Estante 8,Repuesto UPS 180 kW New 480 V,24,,,
+005,SIN LOCKER (pág. 005-011),Estante 8,UPS 10 kVA mina,1,,incompleta,
+005,SIN LOCKER (pág. 005-011),Estante 8,VDF ACS580-01-07A3-4 ABB 3 HP,1,,,
+005,SIN LOCKER (pág. 005-011),Estante 8,Antenas detector de metal,2,,,No leo la palabra entre comillas después de 'metal'
+005,SIN LOCKER (pág. 005-011),Estante 8 (segundo),VDF Falcon 20 HP,2,,,La página tiene dos 'Estante #8': ¿el segundo es el #9?
+005,SIN LOCKER (pág. 005-011),Estante 8 (segundo),Kit monitoreo de presión TPMS-TI6028,3,,,Modelo dudoso
+005,SIN LOCKER (pág. 005-011),Estante 8 (segundo),Resistencia Falcon,2,,,
+005,SIN LOCKER (pág. 005-011),Estante 8 (segundo),HMI 7 pulg CMT2078X 24 V Falcon,1,,,
+005,SIN LOCKER (pág. 005-011),Estante 8 (segundo),Tarjeta programable NX 6xDI Falcon,2,,,Modelo dudoso
+005,SIN LOCKER (pág. 005-011),Estante 8 (segundo),Tarjeta comunicación TCP-IP Falcon,2,,,
+005,SIN LOCKER (pág. 005-011),Estante 8 (segundo),Tarjeta Vacon NX analog output Falcon,2,,,
+005,SIN LOCKER (pág. 005-011),Estante 8 (segundo),Arrancador suave 60 HP PSE ABB,1,,,Modelo dudoso (PSE...-600-70)
+005,SIN LOCKER (pág. 005-011),Estante 8 (segundo),Pesómetro banda 8,1,,,No leo la primera palabra ('ebint'?) ni la marca
+005,SIN LOCKER (pág. 005-011),Estante 8 (segundo),Ventilador Sunon DC 24 V 3.4 W,5,,,
+005,SIN LOCKER (pág. 005-011),Estante 8 (segundo),Cable de control rojo,3,,,
+005,SIN LOCKER (pág. 005-011),Estante 8 (segundo),Cable de control azul,2,,,
+005,SIN LOCKER (pág. 005-011),Estante 8 (segundo),Cable de control blanco,3,,,
+005,SIN LOCKER (pág. 005-011),Estante 8 (segundo),Cable de control verde,3,,,
+007,SIN LOCKER (pág. 005-011),Estante 4,Fuente conmutada CP-E 24/10 ABB,1,,,
+007,SIN LOCKER (pág. 005-011),Estante 4,Contactor 30 kW ABB,1,,,Modelo dudoso
+007,SIN LOCKER (pág. 005-011),Estante 4,Controlador de energía M4M 20 Modbus ABB,1,,,
+007,SIN LOCKER (pág. 005-011),Estante 4,Supresor de transientes Emerson STV25K-10S-120V,6,,,
+007,SIN LOCKER (pág. 005-011),Estante 4,Sensor de nivel SSI digital,1,,usado,
+007,SIN LOCKER (pág. 005-011),Estante 4,Fuente 20 A 1SVR427036R0000 ABB,1,,,
+007,SIN LOCKER (pág. 005-011),Estante 4,Fuente de alimentación Siemens SITOP PSU8200,1,,,
+007,SIN LOCKER (pág. 005-011),Estante 4,Válvula filtro 1 pulg 110 VAC,9,,,Modelo dudoso
+007,SIN LOCKER (pág. 005-011),Estante 4,Relé de estado sólido TD480A25,8,,,
+007,SIN LOCKER (pág. 005-011),Estante 4,Relé de estado sólido TD480A65,15,,,
+007,SIN LOCKER (pág. 005-011),Estante 4,VDF ABB 7.5 HP,1,,,
+007,SIN LOCKER (pág. 005-011),Estante 4,Relé térmico Chint 1-1.6 A,,,,No tiene cantidad anotada
+007,SIN LOCKER (pág. 005-011),Estante 4,Guardamotor 2.5 A Siemens,4,,,
+007,SIN LOCKER (pág. 005-011),Estante 4,Automático de dos polos ABB 16 A,6,,,
+007,SIN LOCKER (pág. 005-011),Estante 4,Contactor Chint NXC-65,1,,,
+007,SIN LOCKER (pág. 005-011),Estante 5,Cable negro #1,1,,,
+007,SIN LOCKER (pág. 005-011),Estante 5,Cable verde,1,,,
+007,SIN LOCKER (pág. 005-011),Estante 5,Cable rojo,1,,,
+007,SIN LOCKER (pág. 005-011),Estante 5,Cable de fibra óptica,10,,,¿10 o 70?
+007,SIN LOCKER (pág. 005-011),Estante 5,Cable conector cordset Turck,2,,,
+007,SIN LOCKER (pág. 005-011),Estante 5,Cable sensor/actuador Pepperl+Fuchs,2,,,
+007,SIN LOCKER (pág. 005-011),Estante 5,Cable sensor contra flecha Metso MM0425362,9,,,
+007,SIN LOCKER (pág. 005-011),Estante 5,Cable de red X5A556.3,1,,,Marca dudosa
+007,SIN LOCKER (pág. 005-011),Estante 5,Cable sensor/actuador IFM EVC043 macho,1,,,
+007,SIN LOCKER (pág. 005-011),Estante 5,Cable conector hembra M12 EVC711,1,,,
+007,SIN LOCKER (pág. 005-011),Estante 5,Cable de sensores e interruptores Endress+Hauser,1,,,
+007,SIN LOCKER (pág. 005-011),Estante 5,Cable Ethernet industrial EVC,8,,,¿8 o 0? Modelo incompleto
+007,SIN LOCKER (pág. 005-011),Estante 5,Electric cable set Metso MM0905206,2,,,
+007,SIN LOCKER (pág. 005-011),Estante 5,Electric assembly Metso MM1134440,2,,,
+007,SIN LOCKER (pág. 005-011),Estante 5,Filtro Kaeser F2GK8,1,,,
+009,SIN LOCKER (pág. 005-011),Estante 6,Peso patrón 30 lb,2,,,
+009,SIN LOCKER (pág. 005-011),Estante 6,Final de carrera azul,13,,,Marca dudosa
+009,SIN LOCKER (pág. 005-011),Estante 6,Final de carrera amarillo Sick 240 V,1,,en mal estado,
+009,SIN LOCKER (pág. 005-011),Estante 6,Válvula de palanca HS-B52-G1/4 Festo,1,,,Al lado hay '1 -> 8'
+009,SIN LOCKER (pág. 005-011),Estante 6,Válvula de drenaje automática MAD50,6,,,
+009,SIN LOCKER (pág. 005-011),Estante 6,Unidad filtro regulador Festo LFR-D 12 bar,,,usado,No tiene cantidad anotada
+009,SIN LOCKER (pág. 005-011),Estante 6,Filtro industrial SMC 1.0 MPa,,,,No tiene cantidad anotada
+009,SIN LOCKER (pág. 005-011),Estante 6,Filtro regulador de aire Global Class 10 bar,1,,,
+009,SIN LOCKER (pág. 005-011),Estante 6,Filtro de aire modular Lincoln 250 psi,2,,,
+009,SIN LOCKER (pág. 005-011),Estante 6,Válvula check 2 pulg Apollo,1,,,
+009,SIN LOCKER (pág. 005-011),Estante 6,Solenoide ASCO Red Hat 1 pulg,1,,,
+009,SIN LOCKER (pág. 005-011),Estante 6,Válvula solenoide 110 V 2 vías ASCO,2,,,
+009,SIN LOCKER (pág. 005-011),Estante 6,Pedal neumático,2,,,Modelo dudoso
+009,SIN LOCKER (pág. 005-011),Estante 6,Unidad de mantenimiento neumático 3/4 Festo 16 bar,1,,,
+009,SIN LOCKER (pág. 005-011),Estante 6,Electroválvula 5/2 Festo MFH-5-1/2,14,,,
+009,SIN LOCKER (pág. 005-011),Estante 6,Bobina de válvula ASCO,2,,,¿2 o 9?
+009,SIN LOCKER (pág. 005-011),Estante 6,Regulador de aire Festo AR30,,,,No tiene cantidad anotada
+009,SIN LOCKER (pág. 005-011),Estante 6,Transmisor de nivel ultrasónico Endress+Hauser Prosonic,,,,No tiene cantidad anotada
+009,SIN LOCKER (pág. 005-011),Estante 6,Sensor de nivel VegaSon 62,18,,,¿18 o 1?
+009,SIN LOCKER (pág. 005-011),Estante 6,Turbidímetro Endress+Hauser,2,,,
+009,SIN LOCKER (pág. 005-011),Estante 6,Filtro coalescente 3/4 Ingersoll 250 psi,14,,,¿14 o 1?
+009,SIN LOCKER (pág. 005-011),Estante 6,Válvula manual 16 bar 232 psi Festo,,,,No tiene cantidad anotada
+009,SIN LOCKER (pág. 005-011),Estante 6,Solenoide ASCO 120 VAC 3/4 NPT,5,,,
+009,SIN LOCKER (pág. 005-011),Estante 6,VDF Siemens G120C 40 HP,,,,No tiene cantidad anotada
+011,SIN LOCKER (pág. 005-011),Estante 7,UPS 1500 VA Forza,1,,,
+011,SIN LOCKER (pág. 005-011),Estante 7,Accesorio de molino,1,,,
+011,SIN LOCKER (pág. 005-011),Estante 7,Switch Cisco C1000-24P PoE,1,,,
+011,SIN LOCKER (pág. 005-011),Estante 7,Válvula solenoide 110 VAC 1/2,,,,No tiene cantidad anotada
+011,SIN LOCKER (pág. 005-011),Estante 7,Electroválvula MFH-5-1/2 con bobina Festo,,,,No tiene cantidad anotada
+011,SIN LOCKER (pág. 005-011),Estante 7,Válvula mariposa 8 pulg azul,2,,,
+011,SIN LOCKER (pág. 005-011),Estante 7,UPS 1.5 kVA 120 VAC Forza,1,,,
+011,SIN LOCKER (pág. 005-011),Estante 7,Cajas de herramientas,,,,No tiene cantidad anotada
+013,Locker 1,Estante 1,Módulo salida digital Siemens S7-1500 DQ16x24,5,,,
+013,Locker 1,Estante 1,Módulo entrada digital Siemens S7-1500 DI16x24,2,,,
+013,Locker 1,Estante 1,PLC CPU 1500 Siemens 1PN,6,,,Modelo dudoso
+013,Locker 1,Estante 1,Módulo análogo Siemens AI4 / AQ2,1,,,Al lado dice '7-1': ¿son 7 con 1 salida?
+013,Locker 1,Estante 1,Módulo entrada/salida digital Siemens DI16x24 VDC,2,,,
+013,Locker 1,Estante 1,LOGO TDE Siemens,8,,,
+013,Locker 1,Estante 1,Módulo análogo AI4 / AQ2 ST,2,,,
+013,Locker 1,Estante 2,PLC Siemens S7-1200 CPU 1214C,11,,,Número tachado
+013,Locker 1,Estante 2,ET200SP Siemens entradas análogas,4,1-1,,Número tachado
+013,Locker 1,Estante 2,Módulo entrada análoga Siemens S7-1200 SM1231,15,,,Número tachado
+013,Locker 1,Estante 2,PLC Siemens S7-1200 CPU 1212C,2,,,
+013,Locker 1,Estante 2,Módulo salida análoga Siemens S7-1200 SM1232,1,,,
+013,Locker 1,Estante 2,LOGO AM2 entrada análoga Siemens,3,,,
+013,Locker 1,Estante 2,LOGO DM8 12/24 RCE Siemens,2,,,
+013,Locker 1,Estante 2,ET200SP BusAdapter BA 2xRJ45 Siemens,1,,,
+013,Locker 1,Estante 2,ET200 entrada digital DI16x24 VDC Siemens,2,,,
+013,Locker 1,Estante 2,ET200 salida digital DQ16x24 VDC Siemens,2,1,,
+013,Locker 1,Estante 2,Flex I/O fuente 24 VDC 1794-PS Allen-Bradley,1,,,
+013,Locker 1,Estante 2,Flex I/O 8 salidas relé 1794-OW8 Allen-Bradley,,,,No tiene cantidad anotada
+013,Locker 1,Estante 2,Unidad base ET200SP BU15-P16 Siemens,13,2-2,,
+013,Locker 1,Estante 2,ET200SP IM155-6PN Siemens,,,,No tiene cantidad anotada
+013,Locker 1,Estante 2,LOGO DM8 230R Siemens,2,,,
+013,Locker 1,Estante 2,Módulo salida digital relé SM1222 DQ8,3,,,
+015,Locker 1,Estante 3,Switch 16p Siemens Scalance XB116,4,,,Número tachado
+015,Locker 1,Estante 3,Switch 16p Siemens Scalance XC116,3,,,
+015,Locker 1,Estante 3,Módulo FENA ABB,8,2-2-2,,Número tachado
+015,Locker 1,Estante 3,Fuente 100-240 VAC Mitsubishi Electric,1,,,
+015,Locker 1,Estante 3,Switch Ethernet RJ45 S7-1200 XB008,1,,,
+015,Locker 1,Estante 3,Módulo de expansión entradas/salidas ABB,3,,,
+015,Locker 1,Estante 3,Tarjeta Profinet,3,,,Modelo y marca dudosos
+015,Locker 1,Estante 3,Switch 8p Siemens XB008,1,,,
+015,Locker 1,Estante 4,HMI 7 pulg Weintek CMT2078X,,,,No tiene cantidad anotada
+017,Locker 2,Estante 1,HMI Trituración,1,,,
+017,Locker 2,Estante 1,HMI Planta San José,1,,,
+017,Locker 2,Estante 1,HMI 8 pulg,1,,,
+017,Locker 2,Estante 2,Relé industrial Lovato HR60 4CJ024,10,,,¿10 o 16?
+017,Locker 2,Estante 2,Max input S110,1,,,No entiendo qué artículo es
+017,Locker 2,Estante 2,Indicador de posición ES2,2,,,Modelo dudoso
+017,Locker 2,Estante 2,Bombillo luces piloto,2,,,
+017,Locker 2,Estante 2,Relé ABB CR-S 24 VDC,8,,,
+017,Locker 2,Estante 2,Válvula de arranque suave,1,,,Modelo dudoso
+017,Locker 2,Estante 2,Base de relé PT78720,1,,,Número tachado
+017,Locker 2,Estante 2,Relé de 4 pines PT570024 24 VDC,,,,No tiene cantidad anotada
+017,Locker 2,Estante 2,Temporizador Schneider,1,,,
+017,Locker 2,Estante 2,Luz piloto naranja 12 V,6,,,
+017,Locker 2,Estante 2,Cable de temperatura,1,,,
+017,Locker 2,Estante 2,Potenciómetro,6,,,
+017,Locker 2,Estante 2,Alarma flash LED 24 V,3,,,
+017,Locker 2,Estante 2,Capacitores 100-480 V,13,,,
+017,Locker 2,Estante 2,Bornera blanca Siemens 8WH2003,40,,,
+017,Locker 2,Estante 2,Bornera azul Siemens 8WH2003-0AF02,,,,No tiene cantidad anotada
+017,Locker 2,Estante 2,Bornera naranja Siemens 8WH2003-0AF00,10,5,,
+017,Locker 2,Estante 2,Bornera negra Siemens,70,,,
+017,Locker 2,Estante 2,Relé de control Siemens PT570615,180,,,¿180 es de este renglón?
+019,Locker 2,Estante 3,PLC y variadores en uso,,,en uso,Sin detalle
+019,Locker 2,Estante 4,Monitor de tensión Siemens,87,,,
+019,Locker 2,Estante 4,Conectores de empalme de red,35,,,
+019,Locker 2,Estante 4,Pulsador stop,20,,,
+019,Locker 2,Estante 4,Transductor HP200,1,,,
+021,Locker 3,Estante 1,Sensor de temperatura TR2439,1,,,
+021,Locker 3,Estante 1,Presostato MP filtro 1.2 bar,2,,,
+021,Locker 3,Estante 1,Interruptor de presión KP135,2,,,
+021,Locker 3,Estante 1,Termostato 10 A 250 VAC,1,,,
+021,Locker 3,Estante 1,Presostato PN7071,1,,,
+021,Locker 3,Estante 1,Sensor de presión salida análoga PN2693/PN2694,1,,,
+021,Locker 3,Estante 1,Sensor de flujo Turck FCS-N1/2A4P,1,,,
+021,Locker 3,Estante 1,Micro switch 15 A Farval,2,,,
+021,Locker 3,Estante 1,Sensor de temperatura 25 bar 120 °C,,,,No tiene cantidad anotada
+021,Locker 3,Estante 1,Sensor inductivo contra flecha IFM,4,,,
+021,Locker 3,Estante 1,Transductor de presión 247333,2,,,
+021,Locker 3,Estante 1,Sensor de temperatura IEA,1,,,
+021,Locker 3,Estante 1,Detector de humo 302-ET194,1,,,
+021,Locker 3,Estante 1,Sensor de nivel tipo radar Emerson Rosemount,,,,No tiene cantidad anotada
+021,Locker 3,Estante 1,Switch de presión 7000 psi 483 bar,1,,,
+021,Locker 3,Estante 1,Sensor de nivel tipo flotador 1213,,,,No tiene cantidad anotada
+021,Locker 3,Estante 1,Termocupla K,5,,,Número tachado
+021,Locker 3,Estante 1,Sensor de posición inductivo,2,,,
+021,Locker 3,Estante 1,Sensor de nivel SKF,1,,,
+021,Locker 3,Estante 1,Resistencia 3/8 x 14 cm 220-240 V 750 W,3,,,
+021,Locker 3,Estante 1,Fusible ABB 1 A 800 VAC,6,,,
+021,Locker 3,Estante 1,Interruptor Turck FCS-N1/2A4P-ARX,1,,,
+021,Locker 3,Estante 1,Sensor de presión PN3094 IO-Link,1,,,
+021,Locker 3,Estante 1,Presostato electrónico PSD-30 160 psig,2,,,
+023,Locker 3,Estante 2,Sensor de presión 1/2 pulg Endress+Hauser IO-Link,2,,en uso,
+023,Locker 3,Estante 2,Sensor de presión 1 pulg Endress+Hauser IO-Link,5,1-1-1,nuevo,Número tachado
+023,Locker 3,Estante 2,Sensor de presión G1/2 Endress+Hauser PTP33B,2,,usado,
+023,Locker 3,Estante 2,Indicador de proceso RIA14 Endress+Hauser,3,,,
+023,Locker 3,Estante 2,Sensor inductivo IG2008 IFM,23,1,,
+023,Locker 3,Estante 2,Sensor de oxígeno,1,,,Marca dudosa
+023,Locker 3,Estante 2,Sensor de radar VegaPuls C11,1,,usado,
+023,Locker 3,Estante 3,Switch flotador Madison M8000,6,,,
+023,Locker 3,Estante 3,Sensor inductivo Pepperl+Fuchs NJ50,1,,,
+023,Locker 3,Estante 3,Bobina de válvula Metal Work,1,,,
+023,Locker 3,Estante 3,Celda de carga,2,,,Modelo dudoso
+023,Locker 3,Estante 3,Switch limit,2,,,Modelo dudoso
+023,Locker 3,Estante 3,Cable de electrodo CT-112,8,,,
+023,Locker 3,Estante 3,Fuente OCM 600,1,,,
+023,Locker 3,Estante 3,Silenciador sinterizado NPT 1/2,1,,,
+023,Locker 3,Estante 3,Electrodo de indicador,4,,,
+023,Locker 3,Estante 3,IGBT SKiiP 23NAB12T,1,,,
+023,Locker 3,Estante 3,IGBT FS200R12PT4,3,,,
+023,Locker 3,Estante 3,Celda de carga 500 kg,2,,,
+023,Locker 3,Estante 3,Placa de terminales DIN,1,,,
+023,Locker 3,Estante 3,IGBT FP75R12KT4,4,,,
+023,Locker 3,Estante 3,IGBT SKiiP 35NAB12T4V1,5,,,
+023,Locker 3,Estante 3,Teclado para laptop T480,,,,No tiene cantidad anotada
+025,Locker 3,Estante 2 parte superior,Válvula 3 vías 2 posiciones Festo MFH 1/2,15,,,
+025,Locker 3,Estante 2 parte superior,Switch Cisco C1300-24T-4G,,,,No tiene cantidad; debajo dice 'PSI 300'
+025,Locker 3,Estante 2 parte superior,Placa base VABV-S4 Festo,2,,,
+025,Locker 3,Estante 2 parte superior,Electroválvula neumática VSVA Festo,2,,,
+025,Locker 3,Estante 2 parte superior,Válvula manual 16 bar 232 psi Festo,4,,,
+025,Locker 3,Estante 2 parte superior,Nodo CPX Festo,1,,,Modelo dudoso
+025,Locker 3,Estante 2 parte superior,Bürkert 200 kPa,1,,,No sé qué artículo es
+025,Locker 3,Estante 2 parte superior,Placa final VABE Festo,2,,,
+025,Locker 3,Estante 2 parte superior,Filtro AF30 presión,2,,,
+025,Locker 3,Estante 2 parte superior,Cilindro DSNU 25 Festo,1,,,Modelo dudoso
+025,Locker 3,Estante 2 parte superior,Regulador de aire,,,,No tiene cantidad anotada
+025,Locker 3,Estante 2 parte superior,Transductor MM0458762 HP200,2,,,
+025,Locker 3,Estante 2 parte superior,Válvula pinch,2,,,
+025,Locker 3,Estante 2 parte superior,Válvula solenoide 24 VCC 8 bar,2,,,
+025,Locker 3,Estante 2 parte superior,Racor recto 1/4 pulg x 8 mm NPT Festo,17,,,
+025,Locker 3,Estante 2 parte superior,Racor codo 1/2 pulg x 12 mm NPT Festo,17,,,¿17 o 19?
+025,Locker 3,Estante 2 parte superior,Racor recto 1/2 pulg x 12 mm NPT Festo,20,,,¿20 o 30?
+025,Locker 3,Estante 2 parte superior,Pernería sensores de nivel VegaPlus HP200,1,,,
+025,Locker 3,Estante 2 parte superior,PLC 1214 DC/DC/DC,12,,,
+025,Locker 3,Estante 2 parte superior,pH-metro Endress+Hauser CPF81D,2,,,
+025,Locker 3,Estante 2 parte superior,Relé Siemens 24 VDC,1,,,
+025,Locker 3,Estante 2 parte superior,Racor codo 3/8-1/4 Festo 6 mm,198,,,¿198 o 148?
+025,Locker 3,Estante 2 parte superior,Racor recto 3/8-1/4 Festo 6 mm,30,,,
+025,Locker 3,Estante 2 parte superior,Sensor de nivel 4-20 mA Endress+Hauser,3,,,
+025,Locker 3,Estante 2 parte superior,Transmisor Endress+Hauser,4,,,
+025,Locker 3,Estante 2 parte superior,Sensor de radar Siemens,2,1,,
+025,Locker 3,Estante 2 parte superior,Sensor de radar VegaPuls,1,,,
+025,Locker 3,Estante 2 parte superior,Alineador de banda,7,3,,¿El 7 es de alineadores o del tacómetro?
+025,Locker 3,Estante 2 parte superior,Tacómetro de banda,1,,,
+025,Locker 3,Estante 2 parte superior,Pantalla HMI 12 pulg,1,,,
+027,Área ESP #7,,ET200SP Siemens 6ES7155,3,,,
+027,Área ESP #7,,Módulo base ET200SP 6ES7193,10,5,,
+027,Área ESP #7,,ET200SP entrada análoga 6ES7134,9,,,
+027,Área ESP #7,,Módulo salida ET200SP 6ES7132,9,,,
+027,Área ESP #7,,Módulo entrada ET200SP 6ES7131,9,1-1,,
+027,Área ESP #7,,Fuente de poder 20 A 120 V-24 VDC 6EP1336,4,1-1-1,,
+027,Área ESP #7,,Mini breaker monopolar C60N,7,1-3,,
+027,Área ESP #7,,Breaker tripolar,10,,,
+027,Área ESP #7,,Bornera azul,1,,,
+027,Área ESP #7,,Bornera naranja,1,,,
+027,Área ESP #7,,Racor recto 1/4 pulg x 6 mm Festo,20,,,
+027,Área ESP #7,,Racor codo 1/4 pulg x 6 mm Festo,20,,,
+027,Área ESP #7,,Switch 16p Ethernet,5,,,
+027,Área ESP #7,,Pulsador rojo completo,5,,,
+027,Área ESP #7,,Manómetro con regulador de oxígeno,2,,,
+027,Área ESP #7,,Módulo FENA ABB,10,,,
+027,Área ESP #7,,Sensor de nivel de solución,1,,,Número tachado
+027,Área ESP #7,,Transmisor multiparámetro,1,,,
+027,Área ESP #7,,Monitor de monitoreo,10,,,
+027,Área ESP #7,,Pulsador verde,5,,,
+027,Área ESP #7,,Selector 30.5 mm 3 posiciones,20,,,
+027,Área ESP #7,,Bornera blanca,150,,,
+027,Área ESP #7,,Guardamotor Siemens,9,,,
+027,Área ESP #7,,Guardamotor ABB,1,,,
+027,Área ESP #7,,Contactor ABB,3,,,Número tachado
+027,Área ESP #7,,Relé térmico ABB,3,,,
+029,Herramientas inventariadas,,Caladora Milwaukee,1,,,
+029,Herramientas inventariadas,,Taladro DeWalt,1,,,
+029,Herramientas inventariadas,,Medidor de densidad de campo magnético,1,,,
+029,Herramientas inventariadas,,Set de brocas,3,,incompleto,
+029,Herramientas inventariadas,,Medidor de flujo Doppler DFM,1,,,
+029,Herramientas inventariadas,,Luz de área pivotante M18 Milwaukee,1,,,
+029,Herramientas inventariadas,,Lijadora DeWalt,1,,,
+029,Herramientas inventariadas,,Lijadora Bosch,1,,,
+029,Herramientas inventariadas,,Termopozo Beamex,1,,,
+029,Herramientas inventariadas,,Set taladro Milwaukee,1,,incompleto,
+029,Herramientas inventariadas,,Sacabocado Greenlee,1,,malo,
+029,Herramientas inventariadas,,Sacabocado Greenlee,1,,,
+029,Herramientas inventariadas,,Bocina Beamex,1,,malo,
+029,Herramientas inventariadas,,Set de herramientas Racing,1,,incompleto,
+029,Herramientas inventariadas,,Calibrador Beamex,1,,,
+029,Herramientas inventariadas,,Calibrador hidráulico de presión,1,,,
+029,Herramientas inventariadas,,Set accesorio de presión Beamex,2,,ambos incompletos,¿2 o 8?
+029,Herramientas inventariadas,,Analizador de vibración,2,,,¿2 o 8?
+029,Herramientas inventariadas,,Esmeriladora angular Bosch,1,,,
+029,Herramientas inventariadas,,Taladro rotomartillo CAT,1,,,
+029,Herramientas inventariadas,,Taladro Milwaukee,1,,mal estado,
+029,Herramientas inventariadas,,Torquímetro 20-100 ft-lb,3,,,
+029,Herramientas inventariadas,,Torquímetro 60-339 N·m,3,,,
+029,Herramientas inventariadas,,Torquímetro 32-625 ft-lb,3,,,
+029,Herramientas inventariadas,,Soplete Makita,1,,,
+031,Materiales de ampliación,,Relé de control con base CR-M120AC ABB,100,,,
+031,Materiales de ampliación,,Relé de control CR-S ABB 30 c/u,300,20,,
+031,Materiales de ampliación,,Bornera 1SNA ABB 2 c/u,100,,,Modelo dudoso
+031,Materiales de ampliación,,Bornera 2K2.5 TE 2 c/u,700,,,¿700 o 100?
+031,Materiales de ampliación,,Bornera blanca 2K2.5-4P 4 c/u,200,12,,¿12 o 2?
+031,Materiales de ampliación,,Bornera azul 2K2.5-3P 4 c/u,200,12,,¿12 o 2?
+031,Materiales de ampliación,,Bornera roja 2K2.5-RD 1 c/u,35,12,,¿12 o 2?
+031,Materiales de ampliación,,Controlador OCN3000A53 120 V 3/4 HP,2,,,Modelo dudoso

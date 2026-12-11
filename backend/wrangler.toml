@@ -1,0 +1,10 @@
+name = "inventario-hemco-api"
+main = "src/main.py"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["python_workers"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "inventario-hemco"
+database_id = "REEMPLAZAR_CON_EL_ID_DE_TU_BASE_D1"
+migrations_dir = "migrations"
