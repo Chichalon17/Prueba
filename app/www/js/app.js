@@ -126,6 +126,7 @@ function renderCatalog(root) {
 }
 
 function addToCart(it) {
+  if (it.id < 0) return toast("Este artículo nuevo aún no se sincronizó; esperá a tener señal", true);
   const ex = ui.cart.find((c) => c.item_id === it.id);
   if (ex) ex.qty += 1; else ui.cart.push({ item_id: it.id, qty: 1, returnable: !!it.default_returnable });
   toast(`${it.name} agregado a la solicitud`);
@@ -229,7 +230,7 @@ function renderDeliveries(root) {
       const it = S.snap.items.find((i) => i.id === l.item_id);
       return `<tr><td>${esc(l.item)}<div class="muted small">entregado ${fmt(l.qty_delivered)} de ${fmt(l.qty_approved ?? l.qty_requested)} · stock ${fmt(it?.stock)}</div></td>
         <td><input class="qty" type="number" min="0" step="any" data-dq="${l.id}" value="${pend}"></td></tr>`; }).join("")}</table>
-      <div style="margin-top:10px"><button class="btn" data-deliver="${r.client_id}">Registrar entrega</button></div>`)).join("") : `<div class="empty">No hay solicitudes aprobadas por entregar</div>`}
+      <div class="row" style="margin-top:10px"><button class="btn" data-deliver="${r.client_id}">Registrar entrega</button>${S.user.role === "admin" && r.id ? `<button class="btn alt sm" data-close="${r.id}">Cerrar sin entregar el resto</button>` : ""}</div>`)).join("") : `<div class="empty">No hay solicitudes aprobadas por entregar</div>`}
     <h3>Pendientes de devolución</h3>
     ${out.length ? out.map((l) => { const r = S.snap.requests.find((x) => x.id === l.request_id || (x.client_id && x.client_id === l.request_client_id));
       const fuera = l.qty_delivered - l.qty_returned - l.qty_lost;
@@ -244,6 +245,10 @@ function renderDeliveries(root) {
     linesOf(r).forEach((l) => { const v = Number($(`[data-dq="${l.id}"]`, root).value); if (v > 0) quantities[l.id] = v; });
     if (!Object.keys(quantities).length) return toast("Indicá cuánto se entrega", true);
     await act("deliver", { request_id: r.id, quantities }); toast("Entrega registrada"); render();
+  }));
+  $$("[data-close]", root).forEach((b) => (b.onclick = async () => {
+    if (!confirm("¿Cerrar la solicitud y liberar lo que faltaba entregar?")) return;
+    await act("close", { request_id: Number(b.dataset.close) }); toast("Solicitud cerrada"); render();
   }));
   $$("[data-ret]", root).forEach((b) => (b.onclick = async () => {
     const l = S.snap.lines.find((x) => String(x.id) === b.dataset.ret);

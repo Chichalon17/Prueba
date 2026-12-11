@@ -8,7 +8,7 @@ import json
 import os
 import time
 
-PBKDF2_ITERATIONS = 100_000  # ajustable; cada hash guarda sus propias iteraciones
+PBKDF2_ITERATIONS = 20_000  # bajo para el límite de CPU de Workers; cada hash guarda sus propias iteraciones
 
 
 class InvalidToken(Exception):

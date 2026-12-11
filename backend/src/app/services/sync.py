@@ -12,6 +12,7 @@ ROLES = {
     "approve": ("admin",),
     "reject": ("admin",),
     "deliver": ("admin", "encargado"),
+    "close": ("admin",),
     "return": ("admin", "encargado"),
     "stock_entry": ("admin", "encargado"),
     "stock_adjust": ("admin", "encargado"),
@@ -32,8 +33,12 @@ async def _line_id(db, p):
     if p.get("line_id"):
         return int(p["line_id"])
     rid = await _request_id(db, p)
-    row = await db.fetch_one("SELECT id FROM request_lines WHERE request_id = ? AND item_id = ? ORDER BY id LIMIT 1",
-                             (rid, p.get("item_id")))
+    if p.get("line_index") is not None:
+        row = await db.fetch_one("SELECT id FROM request_lines WHERE request_id = ? ORDER BY id LIMIT 1 OFFSET ?",
+                                 (rid, int(p["line_index"])))
+    else:
+        row = await db.fetch_one("SELECT id FROM request_lines WHERE request_id = ? AND item_id = ? ORDER BY id LIMIT 1",
+                                 (rid, p.get("item_id")))
     if not row:
         raise AppError(404, "La línea de esta devolución no existe")
     return row["id"]
@@ -53,6 +58,8 @@ async def _apply(db, user, t, p, cid):
         await reqs.reject_request(db, uid, await _request_id(db, p), p.get("reason")); return {}
     if t == "deliver":
         return await reqs.deliver(db, uid, await _request_id(db, p), p.get("quantities") or {}, client_id=cid)
+    if t == "close":
+        return await reqs.close_request(db, uid, await _request_id(db, p), p.get("note"))
     if t == "return":
         return await reqs.register_return(db, uid, await _line_id(db, p), p.get("qty"), p.get("condition"), client_id=cid)
     if t == "stock_entry":
@@ -83,6 +90,8 @@ async def apply_actions(db, user: dict, actions: list[dict]) -> list[dict]:
                 res = {"client_id": cid, "status": "applied", "message": None, **extra}
             except AppError as e:
                 res = {"client_id": cid, "status": "rejected", "message": e.message}
+            except Exception as e:  # nunca bloquear la cola por una acción rota
+                res = {"client_id": cid, "status": "rejected", "message": f"Error inesperado: {type(e).__name__}"}
         await db.execute("INSERT INTO sync_log (client_id, user_id, result, created_at) VALUES (?,?,?,?)",
                          (cid, user["id"], json.dumps(res, ensure_ascii=False), now_iso()))
         results.append(res)

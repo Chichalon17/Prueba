@@ -28,7 +28,10 @@ jobs:
       - name: ¿Hay cuenta de Cloudflare conectada?
         id: check
         run: |
-          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "Falta CLOUDFLARE_API_TOKEN: se omite el servidor"; echo "skip=1" >> $GITHUB_OUTPUT; fi
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "Falta CLOUDFLARE_API_TOKEN: se omite el servidor"; echo "skip=1" >> $GITHUB_OUTPUT; exit 0; fi
+          if [ ${#JWT_SECRET} -lt 20 ]; then echo "::error::Falta el secreto JWT_SECRET (mínimo 20 caracteres)"; exit 1; fi
+        env:
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
       - uses: actions/setup-node@v4
         if: steps.check.outputs.skip != '1'
         with: { node-version: 22 }
@@ -68,7 +71,7 @@ jobs:
           JWT_SECRET: ${{ secrets.JWT_SECRET }}
         run: |
           uv run pywrangler deploy | tee /tmp/deploy.log
-          echo "$JWT_SECRET" | npx -y wrangler@latest secret put JWT_SECRET
+          printf '%s' "$JWT_SECRET" | npx -y wrangler@latest secret put JWT_SECRET
           URL=$(grep -oE 'https://[a-zA-Z0-9.-]+\.workers\.dev' /tmp/deploy.log | head -1)
           echo "api_url=$URL" >> $GITHUB_OUTPUT
           curl -fsS "$URL/api/health"

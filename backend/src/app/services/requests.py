@@ -206,6 +206,26 @@ async def register_return(db, user_id: int, line_id: int, qty: float, condition:
     return {"status": status}
 
 
+async def close_request(db, admin_id: int, rid: int, note: str | None = None) -> dict:
+    """Cierra una solicitud aprobada sin entregar el resto y libera lo reservado."""
+    req = await get_request(db, rid)
+    if req["status"] not in ("aprobada", "entregada_parcial"):
+        raise AppError(409, "Solo se puede cerrar una solicitud aprobada o con entrega parcial")
+    stmts = []
+    for ln in req["lines"]:
+        rest = max(_target(ln) - ln["qty_delivered"], 0)
+        if rest > 0:
+            stmts.append(("UPDATE items SET reserved = MAX(reserved - ?, 0) WHERE id = ?", (rest, ln["item_id"])))
+        ln["qty_approved"] = ln["qty_delivered"]
+    status = _next_status(req["lines"])
+    stmts += [("UPDATE request_lines SET qty_approved = qty_delivered WHERE request_id = ?", (rid,)),
+              ("UPDATE requests SET status = ? WHERE id = ?", (status, rid)),
+              record_movement(type="cancelada", user_id=admin_id, request_id=rid,
+                              note="Cerrada sin entregar el resto" + (f": {note}" if note else ""))]
+    await db.batch(stmts)
+    return {"status": status}
+
+
 async def resolve_review(db, admin_id: int, rid: int, note: str):
     req = await get_request(db, rid)
     final = "; ".join(filter(None, [req["review_note"], f"Revisado: {note.strip()}" if note else "Revisado"]))

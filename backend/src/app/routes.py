@@ -309,6 +309,11 @@ async def requests_return(line_id: int, body: ReturnIn, user=Depends(STAFF), db=
     return await reqs.register_return(db, user["id"], line_id, body.qty, body.condition, body.client_id)
 
 
+@router.post("/requests/{rid}/close")
+async def requests_close(rid: int, body: ReviewIn, user=Depends(ADMIN), db=Depends(get_db)):
+    return await reqs.close_request(db, user["id"], rid, body.note or None)
+
+
 @router.post("/requests/{rid}/resolve-review")
 async def requests_review(rid: int, body: ReviewIn, user=Depends(ADMIN), db=Depends(get_db)):
     await reqs.resolve_review(db, user["id"], rid, body.note)

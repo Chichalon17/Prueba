@@ -56,12 +56,11 @@ class D1Database:  # pragma: no cover - solo corre dentro de Cloudflare Workers
         self.binding = binding
 
     def _prepare(self, sql, params):
-        from pyodide.ffi import to_js  # type: ignore
-        from js import null  # type: ignore
+        from pyodide.ffi import jsnull  # type: ignore
 
         stmt = self.binding.prepare(sql)
         if params:
-            stmt = stmt.bind(*[null if p is None else p for p in params])
+            stmt = stmt.bind(*[jsnull if p is None else p for p in params])
         return stmt
 
     @staticmethod

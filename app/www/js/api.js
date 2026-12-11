@@ -34,7 +34,12 @@ export async function http(method, path, body) {
   }
   S.online = true;
   const data = await r.json().catch(() => ({}));
-  if (r.status === 401 && S.token && path !== "/api/auth/login") { await logout(); }
+  if (r.status === 401 && S.token && path !== "/api/auth/login") {
+    // Sesión vencida: se pide entrar de nuevo pero la cola sin enviar se conserva
+    S.token = null;
+    await store.set("session", { token: null, user: S.user });
+    emit();
+  }
   if (!r.ok) throw new ApiError(data.detail || "Error del servidor", r.status);
   return data;
 }
@@ -52,9 +57,14 @@ export async function boot() {
 
 export async function login(username, password) {
   const r = await http("POST", "/api/auth/login", { username, password });
+  const prevUser = S.user;
   S.token = r.token; S.user = r.user;
+  if (prevUser && prevUser.id !== r.user.id && S.queue.length) {
+    S.queue = []; await store.set("queue", []); // eran cambios de otro usuario
+  }
   await store.set("session", { token: S.token, user: S.user });
   await refresh();
+  trySync();
 }
 
 export async function logout() {
@@ -130,6 +140,10 @@ function applyLocal(a) {
   if (a.type === "approve" && req) {
     req.status = "aprobada"; req.local = true;
     linesOf(req).forEach((l) => { l.qty_approved = p.approved?.[l.id] ?? l.qty_requested; const it = findItem(l.item_id); if (it) { it.reserved += l.qty_approved; it.available = it.stock - it.reserved; } });
+  } else if (a.type === "close" && req) {
+    linesOf(req).forEach((l) => { const rest = Math.max((l.qty_approved ?? l.qty_requested) - l.qty_delivered, 0); const it = findItem(l.item_id);
+      if (it) { it.reserved = Math.max(it.reserved - rest, 0); it.available = it.stock - it.reserved; } l.qty_approved = l.qty_delivered; });
+    req.status = "cerrada"; req.local = true;
   } else if (a.type === "reject" && req) { req.status = "rechazada"; req.local = true; }
   else if (a.type === "cancel" && req) { req.status = "cancelada"; req.local = true; }
   else if (a.type === "deliver" && req) {
@@ -150,11 +164,12 @@ function applyLocal(a) {
     const it = findItem(p.item_id); if (it) { it.stock = p.new_stock; it.available = it.stock - it.reserved; it.local = true; }
   } else if (a.type === "item_create") {
     const cat = S.snap.categories.find((c) => c.id === p.category_id), ub = S.snap.ubicaciones.find((u) => u.id === p.ubicacion_id);
-    S.snap.items.push({ id: -Date.now(), name: p.name, barcode: p.barcode, unit: p.unit || "unidad", stock: p.stock || 0, reserved: 0,
+    S.snap.items.push({ id: -parseInt(a.client_id.replace(/[^0-9]/g, "").slice(0, 12) || "1", 10), name: p.name, barcode: p.barcode, unit: p.unit || "unidad", stock: p.stock || 0, reserved: 0,
       available: p.stock || 0, min_stock: p.min_stock || 0, default_returnable: p.default_returnable ? 1 : 0, category: cat?.name,
       category_id: p.category_id, ubicacion_id: p.ubicacion_id, ubicacion_grupo: ub?.grupo, ubicacion_estante: ub?.estante, local: true });
   }
 }
 
-export const lineKeyPayload = (l) => (typeof l.id === "number" ? { line_id: l.id } : { request_client_id: l.request_client_id, item_id: l.item_id });
+export const lineKeyPayload = (l) => (typeof l.id === "number" ? { line_id: l.id }
+  : { request_client_id: l.request_client_id, item_id: l.item_id, line_index: Number(String(l.id).split(":").pop()) });
 export const reqKeyPayload = (r) => (r.id ? { request_id: r.id } : { request_client_id: r.client_id });

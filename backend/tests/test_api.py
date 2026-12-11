@@ -224,3 +224,21 @@ async def test_snapshot_has_lines(client, h, seed):
     snap = (await client.get("/api/sync/snapshot", headers=h["enc"])).json()
     assert len(snap["requests"]) == 1 and snap["lines"][0]["item"] == "Guantes"
     assert {"items", "plantas", "areas", "categories", "ubicaciones"} <= set(snap)
+
+
+async def test_close_releases_reservation(client, h, seed):
+    r = await new_req(client, h["juan"], seed, [{"item_id": seed["guantes"], "qty": 4}])
+    await client.post(f"/api/requests/{r['id']}/approve", json={}, headers=h["admin"])
+    await client.post(f"/api/requests/{r['id']}/deliver", json={"quantities": {r['lines'][0]['id']: 1}}, headers=h["enc"])
+    res = (await client.post(f"/api/requests/{r['id']}/close", json={}, headers=h["admin"])).json()
+    assert res["status"] == "cerrada"
+    g = await item(client, h["admin"], seed["guantes"])
+    assert g["reserved"] == 0 and g["stock"] == 4
+
+
+async def test_broken_action_does_not_block_queue(client, h, seed):
+    res = await sync(client, h["enc"], [
+        {"client_id": "b-1", "type": "stock_entry", "payload": {"item_id": seed["guantes"], "qty": "mucho"}},
+        {"client_id": "b-2", "type": "stock_entry", "payload": {"item_id": seed["guantes"], "qty": 1}},
+    ])
+    assert [r["status"] for r in res] == ["rejected", "applied"]

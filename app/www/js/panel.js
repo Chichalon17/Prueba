@@ -58,6 +58,7 @@ function table(rows, cols) {
 }
 
 async function exportExcel() {
+  if (window.Capacitor?.isNativePlatform?.()) return toast("Para descargar el Excel usá la app desde la PC o el navegador", true);
   if (!window.XLSX) return toast("Excel no disponible", true);
   try {
     toast("Preparando Excel…");
