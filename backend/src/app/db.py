@@ -125,15 +125,9 @@ class D1Database:  # pragma: no cover - solo corre dentro de Cloudflare Workers
         return meta.get("last_row_id")
 
     async def batch(self, statements):
-        # D1 + Pyodide destruye los valores ligados con bind() antes de que el
-        # batch se ejecute. Por eso aquí los valores van como literales SQL
-        # escapados (sql_literal) y cada sentencia se prepara sin bind().
-        if not statements:
-            return
-        stmts = [self.binding.prepare(inline_params(sql, params)) for sql, params in statements]
-        try:
-            # SDK nuevo de Python Workers: acepta una lista de Python directamente
-            await self.binding.batch(stmts)
-        except TypeError:
-            from pyodide.ffi import to_js  # type: ignore
-            await self.binding.batch(to_js(stmts))
+        # D1.batch() desde Python Workers falla ("borrowed proxy was automatically
+        # destroyed"). Se ejecutan en orden con run(), el mismo camino probado del
+        # resto de la app. Las validaciones se hacen antes, así que no deberían
+        # quedar operaciones a medias.
+        for sql, params in statements:
+            await self.execute(sql, params)
