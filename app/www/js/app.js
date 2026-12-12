@@ -277,7 +277,7 @@ function renderDeliveries(root) {
 
 // ---------- inventario (encargado / admin) ----------
 function renderInventory(root) {
-  root.innerHTML = `<div class="row"><h2 class="grow">Inventario</h2><button class="btn" id="newItem">${icon("mas")}<span>Nuevo</span></button></div>`;
+  root.innerHTML = `<div class="row" style="margin-bottom:14px"><h2 class="grow" style="margin:0">Inventario</h2><button class="btn" id="newItem">${icon("mas")}<span>Nuevo</span></button></div>`;
   $("#newItem", root).onclick = () => itemForm(null);
   const setList = searchBar(root, (code) => {
     const it = S.snap.items.find((i) => i.barcode === code);
