@@ -28,7 +28,7 @@ async def create_user(db, username: str, full_name: str, password: str, role: st
         raise AppError(409, "Ese usuario ya existe")
     return await db.execute(
         "INSERT INTO users (username, full_name, password_hash, role, created_at) VALUES (?,?,?,?,?)",
-        (username.strip(), full_name.strip(), hash_password(password), role, now_iso()),
+        (username.strip(), full_name.strip(), await hash_password(password), role, now_iso()),
     )
 
 
@@ -52,4 +52,4 @@ async def reset_password(db, uid: int, new_password: str):
     if not await get_by_id(db, uid):
         raise AppError(404, "Usuario no encontrado")
     await db.execute("UPDATE users SET password_hash = ?, token_version = token_version + 1 WHERE id = ?",
-                     (hash_password(new_password), uid))
+                     (await hash_password(new_password), uid))

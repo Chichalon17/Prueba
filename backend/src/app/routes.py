@@ -45,10 +45,10 @@ async def diag(part: str = "db", db=Depends(get_db)):
       except Exception as e:  # noqa: BLE001
         out["db_error"] = f"{type(e).__name__}: {e}"[:300]
       return out
-    import hashlib
+    from .security import _pbkdf2
     n = int(part.split("-")[1]) if part.startswith("hash-") else 1000
     t = time.perf_counter()
-    hashlib.pbkdf2_hmac("sha256", b"x", b"salt", n)
+    await _pbkdf2(b"x", b"salt", n)
     out["hash_ms"] = round((time.perf_counter() - t) * 1000, 2)
     return out
 
@@ -56,7 +56,7 @@ async def diag(part: str = "db", db=Depends(get_db)):
 @router.post("/auth/login")
 async def login(body: LoginIn, db=Depends(get_db), secret=Depends(get_secret)):
     u = await users_svc.get_by_username(db, body.username)
-    if not u or not u["active"] or not verify_password(body.password, u["password_hash"]):
+    if not u or not u["active"] or not await verify_password(body.password, u["password_hash"]):
         raise AppError(401, "Usuario o contraseña incorrectos")
     return {"token": create_token(u["id"], u["role"], u["token_version"], secret), "user": public_user(u)}
 

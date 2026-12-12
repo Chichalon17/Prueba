@@ -47,9 +47,11 @@ async def test_history_cannot_be_modified(db, seed):
         await db.execute("DELETE FROM movements")
 
 
-def test_hash_roundtrip():
-    h = hash_password("clave1")
-    assert verify_password("clave1", h) and not verify_password("otra", h)
+async def test_hash_roundtrip():
+    h = await hash_password("clave1")
+    assert await verify_password("clave1", h) and not await verify_password("otra", h)
+    from app.security import hash_password_sync
+    assert await verify_password("clave2", hash_password_sync("clave2"))
 
 
 async def test_login_errors(client, seed, db):

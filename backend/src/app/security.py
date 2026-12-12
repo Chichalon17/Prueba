@@ -23,18 +23,38 @@ def _unb64(s: str) -> bytes:
     return base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
 
 
-def hash_password(pw: str, iterations: int = PBKDF2_ITERATIONS) -> str:
+async def _pbkdf2(pw: bytes, salt: bytes, iterations: int) -> bytes:
+    """PBKDF2-HMAC-SHA256. En Cloudflare usa WebCrypto (nativo); fuera, hashlib. Mismo resultado."""
+    try:
+        from js import Object, Uint8Array, crypto  # type: ignore
+        from pyodide.ffi import to_js  # type: ignore
+    except ImportError:
+        return hashlib.pbkdf2_hmac("sha256", pw, salt, iterations)
+    key = await crypto.subtle.importKey("raw", to_js(pw), "PBKDF2", False, to_js(["deriveBits"]))
+    params = to_js({"name": "PBKDF2", "hash": "SHA-256", "salt": to_js(salt), "iterations": iterations},
+                   dict_converter=Object.fromEntries)
+    bits = await crypto.subtle.deriveBits(params, key, 256)
+    return bytes(Uint8Array.new(bits).to_py())
+
+
+def hash_password_sync(pw: str, iterations: int = PBKDF2_ITERATIONS) -> str:
     salt = os.urandom(16)
     dk = hashlib.pbkdf2_hmac("sha256", pw.encode(), salt, iterations)
     return f"pbkdf2_sha256${iterations}${_b64(salt)}${_b64(dk)}"
 
 
-def verify_password(pw: str, stored: str) -> bool:
+async def hash_password(pw: str, iterations: int = PBKDF2_ITERATIONS) -> str:
+    salt = os.urandom(16)
+    dk = await _pbkdf2(pw.encode(), salt, iterations)
+    return f"pbkdf2_sha256${iterations}${_b64(salt)}${_b64(dk)}"
+
+
+async def verify_password(pw: str, stored: str) -> bool:
     try:
         algo, it, salt, dk = stored.split("$")
         if algo != "pbkdf2_sha256":
             return False
-        calc = hashlib.pbkdf2_hmac("sha256", pw.encode(), _unb64(salt), int(it))
+        calc = await _pbkdf2(pw.encode(), _unb64(salt), int(it))
         return hmac.compare_digest(calc, _unb64(dk))
     except (ValueError, TypeError):
         return False

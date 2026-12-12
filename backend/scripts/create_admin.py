@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from app.security import hash_password  # noqa: E402
+from app.security import hash_password_sync as hash_password  # noqa: E402
 
 user, name, pw = sys.argv[1:4]
 if len(pw) < 6:
