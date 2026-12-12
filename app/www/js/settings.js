@@ -2,6 +2,11 @@
 import { S, http, logout, refresh, trySync } from "./api.js";
 import { $, $$, esc, rerender, toast } from "./app.js";
 
+// Secciones de Ajustes cerradas hasta que se tocan; se recuerda cuáles quedaron abiertas
+const openSecs = new Set();
+const sec = (key, title, count, body) =>
+  `<details class="acc" data-sec="${key}" ${openSecs.has(key) ? "open" : ""}><summary>${title}<span class="muted small">${count}</span></summary><div class="acc-body">${body}</div></details>`;
+
 const ROLES = { admin: "Administrador", encargado: "Encargado de inventario", trabajador: "Trabajador" };
 
 export async function renderSettings(root) {
@@ -16,8 +21,7 @@ export async function renderSettings(root) {
   const [plantas, areas, cats, ubics, cargos] = await Promise.all(["plantas", "areas", "categories", "ubicaciones", "cargos"].map((p) => http("GET", `/api/${p}?include_inactive=1`)));
   const cargoOpts = (sel) => `<option value="0">Sin cargo</option>` + cargos.filter((c) => c.active || c.id === sel).map((c) => `<option value="${c.id}" ${c.id === sel ? "selected" : ""}>${esc(c.name)}</option>`).join("");
   $("#sbody").innerHTML = `
-    <h3>Usuarios</h3>
-    <div class="card"><div class="grid2">
+    ${sec("usuarios", "👥 Usuarios", users.length, `<div class="card"><div class="grid2">
       <div><label>Usuario</label><input id="nu_u" autocapitalize="none"></div><div><label>Nombre completo</label><input id="nu_n"></div>
       <div><label>Contraseña (mín. 6)</label><input id="nu_p" type="password"></div>
       <div><label>Rol</label><select id="nu_r">${Object.entries(ROLES).map(([k, v]) => `<option value="${k}" ${k === "trabajador" ? "selected" : ""}>${v}</option>`).join("")}</select></div>
@@ -31,14 +35,14 @@ export async function renderSettings(root) {
       <button class="btn alt sm" data-ced="${u.id}" data-v="${esc(u.cedula || "")}">Cédula</button>
       <select data-role="${u.id}" style="width:auto">${Object.entries(ROLES).map(([k, v]) => `<option value="${k}" ${u.role === k ? "selected" : ""}>${v}</option>`).join("")}</select>
       <button class="btn alt sm" data-pw="${u.id}">Contraseña</button>
-      ${u.id === S.user.id ? "" : `<button class="btn ${u.active ? "danger" : "alt"} sm" data-act="${u.id}" data-v="${u.active ? 0 : 1}">${u.active ? "Desactivar" : "Activar"}</button>`}</div>`).join("")}
-    ${simpleSection("Planteles", "plantas", plantas)}
-    ${simpleSection("Áreas de la empresa", "areas", areas)}
-    ${simpleSection("Categorías", "categories", cats)}
-    ${simpleSection("Cargos", "cargos", cargos)}
-    <h3>Ubicaciones (locker / estante)</h3>
-    <div class="card row"><input class="grow" id="ub_g" placeholder="Locker o área, ej. Locker 4"><input class="grow" id="ub_e" placeholder="Estante, ej. Estante 2"><button class="btn" id="ub_add">Agregar</button></div>
-    <div class="card">${ubics.map((u) => `<div class="row" style="padding:4px 0"><div class="grow">${esc(u.grupo)}${u.estante ? " · " + esc(u.estante) : ""}</div><button class="btn alt sm" data-ub="${u.id}" data-v="${u.active ? 0 : 1}">${u.active ? "Ocultar" : "Mostrar"}</button></div>`).join("")}</div>`;
+      ${u.id === S.user.id ? "" : `<button class="btn ${u.active ? "danger" : "alt"} sm" data-act="${u.id}" data-v="${u.active ? 0 : 1}">${u.active ? "Desactivar" : "Activar"}</button>`}</div>`).join("")}`)}
+    ${sec("plantas", "🏭 Planteles", plantas.length, simpleSection("plantas", plantas))}
+    ${sec("areas", "🧭 Áreas de la empresa", areas.length, simpleSection("areas", areas))}
+    ${sec("categories", "🏷️ Categorías", cats.length, simpleSection("categories", cats))}
+    ${sec("cargos", "🪪 Cargos", cargos.length, simpleSection("cargos", cargos))}
+    ${sec("ubicaciones", "📍 Ubicaciones (locker / estante)", ubics.length, `<div class="card row"><input class="grow" id="ub_g" placeholder="Locker o área, ej. Locker 4"><input class="grow" id="ub_e" placeholder="Estante, ej. Estante 2"><button class="btn" id="ub_add">Agregar</button></div>
+    <div class="card">${ubics.map((u) => `<div class="row" style="padding:4px 0"><div class="grow">${esc(u.grupo)}${u.estante ? " · " + esc(u.estante) : ""}</div><button class="btn alt sm" data-ub="${u.id}" data-v="${u.active ? 0 : 1}">${u.active ? "Ocultar" : "Mostrar"}</button></div>`).join("")}</div>`)}`;
+  $$("details.acc").forEach((d) => (d.ontoggle = () => { if (d.open) openSecs.add(d.dataset.sec); else openSecs.delete(d.dataset.sec); }));
 
   const run = async (fn, ok) => { try { await fn(); await refresh(); toast(ok); renderSettings(root); } catch (e) { toast(e.message, true); } };
   $("#nu_c").oninput = (e) => { e.target.value = formatCedula(e.target.value); };
@@ -74,9 +78,8 @@ export function formatCedula(v) {
   return [raw.slice(0, 3), raw.slice(3, 9), raw.slice(9)].filter(Boolean).join("-");
 }
 
-function simpleSection(title, path, rows) {
-  return `<h3>${title}</h3>
-    <div class="card row"><input class="grow" id="add_${path}" placeholder="Nombre nuevo"><button class="btn" data-add="${path}">Agregar</button></div>
+function simpleSection(path, rows) {
+  return `<div class="card row"><input class="grow" id="add_${path}" placeholder="Nombre nuevo"><button class="btn" data-add="${path}">Agregar</button></div>
     <div class="card">${rows.map((r) => `<div class="row" style="padding:4px 0"><div class="grow">${esc(r.name)} ${r.active ? "" : '<span class="tag cancelada">Inactivo</span>'}</div>
       <button class="btn alt sm" data-ren="${path}" data-id="${r.id}" data-name="${esc(r.name)}">Renombrar</button>
       <button class="btn alt sm" data-tog="${path}" data-id="${r.id}" data-v="${r.active ? 0 : 1}">${r.active ? "Desactivar" : "Activar"}</button></div>`).join("") || '<div class="muted">Vacío</div>'}</div>`;
