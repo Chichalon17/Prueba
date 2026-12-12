@@ -82,7 +82,13 @@ class D1Database:  # pragma: no cover - solo corre dentro de Cloudflare Workers
         return meta.get("last_row_id")
 
     async def batch(self, statements):
-        from pyodide.ffi import to_js  # type: ignore
+        # Se arma el arreglo directamente en JS: con una lista de Python los
+        # proxies de cada sentencia se destruían antes de llegar a D1.
+        from js import Array  # type: ignore
 
-        if statements:
-            await self.binding.batch(to_js([self._prepare(s, p) for s, p in statements]))
+        if not statements:
+            return
+        arr = Array.new()
+        for sql, params in statements:
+            arr.push(self._prepare(sql, params))
+        await self.binding.batch(arr)
