@@ -1,6 +1,6 @@
 # Publica todo al subir cambios a main:
 #  1) servidor (Cloudflare Worker + base D1, con migraciones y primer admin)
-#  2) app web PWA (Cloudflare Pages) -> para iPhone (Safari) y PC
+#  2) app web PWA (GitHub Pages) -> para iPhone (Safari) y PC
 #  3) APK de Android -> en la sección Releases del repositorio
 # Secretos necesarios (Settings > Secrets and variables > Actions):
 #  CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, JWT_SECRET, ADMIN_USER, ADMIN_PASSWORD
@@ -77,19 +77,26 @@ jobs:
           curl -fsS "$URL/api/health"
 
   web:
+    # App web (PWA) en GitHub Pages: https://chichalon17.github.io/Prueba/
     needs: servidor
-    if: needs.servidor.outputs.api_url != ''
+    if: always()
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
       - name: Apuntar la app al servidor
+        if: needs.servidor.outputs.api_url != ''
         run: sed -i "s#^export const DEFAULT_API = .*#export const DEFAULT_API = \"${{ needs.servidor.outputs.api_url }}\";#" app/www/js/config.js
-      - name: Publicar en Cloudflare Pages
-        run: |
-          npx -y wrangler@latest pages project create inventario-hemco --production-branch main || true
-          npx -y wrangler@latest pages deploy app/www --project-name inventario-hemco --branch main
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: app/www }
+      - id: pages
+        uses: actions/deploy-pages@v4
 
   apk:
     needs: servidor

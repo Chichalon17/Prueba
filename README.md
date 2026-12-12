@@ -22,7 +22,7 @@ App de inventario y solicitudes de herramientas, materiales y EPP.
 ## Puesta en marcha (una sola vez)
 
 1. **Crear la cuenta de Cloudflare**, gratis, en <https://dash.cloudflare.com/sign-up>.
-2. **Crear un token de API** en Cloudflare: *My Profile → API Tokens → Create Token*. Usá la plantilla **"Edit Cloudflare Workers"** y agregale el permiso **Account → D1 → Edit** y **Account → Cloudflare Pages → Edit**. Copiá el token.
+2. **Crear un token de API** en Cloudflare: *My Profile → API Tokens → Create Token*. Usá la plantilla **"Edit Cloudflare Workers"** y agregale el permiso **Account → D1 → Edit**. Copiá el token.
 3. **Copiar tu Account ID**. Está en la página principal de Cloudflare, en la columna derecha de *Workers & Pages*.
 4. En GitHub, entrá al repositorio y andá a **Settings → Secrets and variables → Actions → New repository secret**. Creá estos 5 secretos:
    - `CLOUDFLARE_API_TOKEN`: el token del paso 2.
@@ -30,9 +30,10 @@ App de inventario y solicitudes de herramientas, materiales y EPP.
    - `JWT_SECRET`: cualquier texto largo y secreto, por ejemplo 40 letras y números al azar.
    - `ADMIN_USER`: tu usuario de administrador, por ejemplo `cesar`.
    - `ADMIN_PASSWORD`: tu contraseña de administrador (mínimo 6 caracteres).
-5. Andá a **Actions → Publicar → Run workflow**. Al terminar:
+5. En GitHub: **Settings → Pages → Source: GitHub Actions** (una sola vez).
+6. Andá a **Actions → Publicar → Run workflow**. Al terminar:
    - El servidor queda en `https://inventario-hemco-api.<tu-subdominio>.workers.dev`.
-   - La app web queda en `https://inventario-hemco.pages.dev`.
+   - La app web queda en `https://chichalon17.github.io/Prueba/`.
    - La **APK** queda en la sección **Releases** del repositorio, con el nombre `Inventario-HEMCO.apk`.
 
 A partir de ahí, cada cambio que se sube vuelve a publicar todo solo.
@@ -40,7 +41,7 @@ A partir de ahí, cada cambio que se sube vuelve a publicar todo solo.
 ## Instalar
 
 - **Android**: descargá `Inventario-HEMCO.apk` desde Releases en el teléfono, abrila y permití "instalar apps de origen desconocido".
-- **iPhone**: abrí `https://inventario-hemco.pages.dev` en **Safari**, tocá Compartir y luego **Agregar a pantalla de inicio**. Tiene que quedar instalada así para que funcione sin señal.
+- **iPhone**: abrí `https://chichalon17.github.io/Prueba/` en **Safari**, tocá Compartir y luego **Agregar a pantalla de inicio**. Tiene que quedar instalada así para que funcione sin señal.
 - **PC**: abrí la misma dirección en Chrome o Edge. Podés instalarla con el ícono de instalar que aparece en la barra de direcciones.
 
 ## Inventario inicial
