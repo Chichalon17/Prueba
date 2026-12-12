@@ -19,7 +19,7 @@ STAFF = require_roles("admin", "encargado")
 
 
 def public_user(u):
-    return {k: u[k] for k in ("id", "username", "full_name", "role")}
+    return {k: u.get(k) for k in ("id", "username", "full_name", "role", "cargo_id", "cedula")}
 
 
 # ---------- auth ----------
@@ -72,12 +72,16 @@ class UserIn(BaseModel):
     full_name: str = Field(min_length=2)
     password: str = Field(min_length=6)
     role: Literal["admin", "encargado", "trabajador"]
+    cargo_id: Optional[int] = None
+    cedula: Optional[str] = None
 
 
 class UserPatch(BaseModel):
     full_name: Optional[str] = None
     role: Optional[Literal["admin", "encargado", "trabajador"]] = None
     active: Optional[int] = None
+    cargo_id: Optional[int] = None  # 0 = quitar cargo
+    cedula: Optional[str] = None    # "" = quitar cédula
 
 
 class PasswordIn(BaseModel):
@@ -91,12 +95,13 @@ async def users_list(_=Depends(ADMIN), db=Depends(get_db)):
 
 @router.post("/users", status_code=201)
 async def users_create(body: UserIn, _=Depends(ADMIN), db=Depends(get_db)):
-    return {"id": await users_svc.create_user(db, body.username, body.full_name, body.password, body.role)}
+    return {"id": await users_svc.create_user(db, body.username, body.full_name, body.password, body.role,
+                                                   body.cargo_id, body.cedula)}
 
 
 @router.patch("/users/{uid}")
 async def users_update(uid: int, body: UserPatch, _=Depends(ADMIN), db=Depends(get_db)):
-    await users_svc.update_user(db, uid, body.full_name, body.role, body.active)
+    await users_svc.update_user(db, uid, body.full_name, body.role, body.active, body.cargo_id, body.cedula)
     return {"ok": True}
 
 
@@ -131,7 +136,7 @@ def _simple(table: str, path: str):
         return {"ok": True}
 
 
-for _t, _p in (("plantas", "plantas"), ("areas", "areas"), ("categories", "categories")):
+for _t, _p in (("plantas", "plantas"), ("areas", "areas"), ("categories", "categories"), ("cargos", "cargos")):
     _simple(_t, _p)
 
 

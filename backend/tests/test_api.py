@@ -244,3 +244,24 @@ async def test_broken_action_does_not_block_queue(client, h, seed):
         {"client_id": "b-2", "type": "stock_entry", "payload": {"item_id": seed["guantes"], "qty": 1}},
     ])
     assert [r["status"] for r in res] == ["rejected", "applied"]
+
+
+async def test_cargo_and_cedula(client, h, seed):
+    cargos = {c["name"]: c["id"] for c in (await client.get("/api/cargos", headers=h["admin"])).json()}
+    assert {"Eléctrico C", "Eléctrico B", "Eléctrico A", "Instrumentista", "Programador", "Supervisor", "Jefe"} <= set(cargos)
+    r = await client.post("/api/users", json={"username": "ana", "full_name": "Ana", "password": "123456", "role": "trabajador",
+                                              "cargo_id": cargos["Eléctrico C"], "cedula": "001-120395-0012a"}, headers=h["admin"])
+    assert r.status_code == 201, r.text
+    uid = r.json()["id"]
+    bad = await client.post("/api/users", json={"username": "xx", "full_name": "Xx", "password": "123456", "role": "trabajador",
+                                                "cedula": "001-120395-00121"}, headers=h["admin"])
+    assert bad.status_code == 422 and "Cédula inválida" in bad.json()["detail"]
+    dup = await client.post("/api/users", json={"username": "yy", "full_name": "Yy", "password": "123456", "role": "trabajador",
+                                                "cedula": "0011203950012A"}, headers=h["admin"])
+    assert dup.status_code == 409
+    # ascenso
+    await client.patch(f"/api/users/{uid}", json={"cargo_id": cargos["Eléctrico B"]}, headers=h["admin"])
+    ana = next(u for u in (await client.get("/api/users", headers=h["admin"])).json() if u["id"] == uid)
+    assert ana["cargo"] == "Eléctrico B" and ana["cedula"] == "001-120395-0012A"
+    # entrar con la cédula
+    assert (await client.post("/api/auth/login", json={"username": "001-120395-0012A", "password": "123456"})).status_code == 200

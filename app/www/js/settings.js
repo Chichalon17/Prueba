@@ -13,27 +13,43 @@ export async function renderSettings(root) {
   let users;
   try { users = await http("GET", "/api/users"); }
   catch (e) { $("#sbody").innerHTML = `<div class="empty">${e.status === 0 ? "Los ajustes necesitan conexión a internet." : esc(e.message)}</div>`; return; }
-  const [plantas, areas, cats, ubics] = await Promise.all(["plantas", "areas", "categories", "ubicaciones"].map((p) => http("GET", `/api/${p}?include_inactive=1`)));
+  const [plantas, areas, cats, ubics, cargos] = await Promise.all(["plantas", "areas", "categories", "ubicaciones", "cargos"].map((p) => http("GET", `/api/${p}?include_inactive=1`)));
+  const cargoOpts = (sel) => `<option value="0">Sin cargo</option>` + cargos.filter((c) => c.active || c.id === sel).map((c) => `<option value="${c.id}" ${c.id === sel ? "selected" : ""}>${esc(c.name)}</option>`).join("");
   $("#sbody").innerHTML = `
     <h3>Usuarios</h3>
     <div class="card"><div class="grid2">
       <div><label>Usuario</label><input id="nu_u" autocapitalize="none"></div><div><label>Nombre completo</label><input id="nu_n"></div>
       <div><label>Contraseña (mín. 6)</label><input id="nu_p" type="password"></div>
       <div><label>Rol</label><select id="nu_r">${Object.entries(ROLES).map(([k, v]) => `<option value="${k}" ${k === "trabajador" ? "selected" : ""}>${v}</option>`).join("")}</select></div>
-    </div><div style="height:10px"></div><button class="btn" id="nu_add">Crear usuario</button></div>
-    ${users.map((u) => `<div class="card row"><div class="grow"><div class="name">${esc(u.full_name)} ${u.active ? "" : '<span class="tag cancelada">Inactivo</span>'}</div><div class="muted small">${esc(u.username)}</div></div>
+      <div><label>Cédula</label><input id="nu_c" placeholder="000-000000-0000A" maxlength="16" autocapitalize="characters"></div>
+      <div><label>Cargo</label><select id="nu_g">${cargoOpts(null)}</select></div>
+    </div>
+    <p class="muted small">Con la cédula el trabajador también puede entrar en lugar del usuario.</p><div style="height:10px"></div><button class="btn" id="nu_add">Crear usuario</button></div>
+    <input id="ufilter" placeholder="Buscar usuario, cédula o cargo…" style="margin-bottom:10px">
+    ${users.map((u) => `<div class="card row" data-urow="${esc((u.full_name + " " + u.username + " " + (u.cedula || "") + " " + (u.cargo || "")).toLowerCase())}"><div class="grow"><div class="name">${esc(u.full_name)} ${u.cargo ? `<span class="tag">${esc(u.cargo)}</span>` : ""} ${u.active ? "" : '<span class="tag cancelada">Inactivo</span>'}</div><div class="muted small">${esc(u.username)}${u.cedula ? " · " + esc(u.cedula) : ""}</div></div>
+      <select data-cargo="${u.id}" style="width:auto" title="Cargo">${cargoOpts(u.cargo_id)}</select>
+      <button class="btn alt sm" data-ced="${u.id}" data-v="${esc(u.cedula || "")}">Cédula</button>
       <select data-role="${u.id}" style="width:auto">${Object.entries(ROLES).map(([k, v]) => `<option value="${k}" ${u.role === k ? "selected" : ""}>${v}</option>`).join("")}</select>
       <button class="btn alt sm" data-pw="${u.id}">Contraseña</button>
       ${u.id === S.user.id ? "" : `<button class="btn ${u.active ? "danger" : "alt"} sm" data-act="${u.id}" data-v="${u.active ? 0 : 1}">${u.active ? "Desactivar" : "Activar"}</button>`}</div>`).join("")}
     ${simpleSection("Planteles", "plantas", plantas)}
     ${simpleSection("Áreas de la empresa", "areas", areas)}
     ${simpleSection("Categorías", "categories", cats)}
+    ${simpleSection("Cargos", "cargos", cargos)}
     <h3>Ubicaciones (locker / estante)</h3>
     <div class="card row"><input class="grow" id="ub_g" placeholder="Locker o área, ej. Locker 4"><input class="grow" id="ub_e" placeholder="Estante, ej. Estante 2"><button class="btn" id="ub_add">Agregar</button></div>
     <div class="card">${ubics.map((u) => `<div class="row" style="padding:4px 0"><div class="grow">${esc(u.grupo)}${u.estante ? " · " + esc(u.estante) : ""}</div><button class="btn alt sm" data-ub="${u.id}" data-v="${u.active ? 0 : 1}">${u.active ? "Ocultar" : "Mostrar"}</button></div>`).join("")}</div>`;
 
   const run = async (fn, ok) => { try { await fn(); await refresh(); toast(ok); renderSettings(root); } catch (e) { toast(e.message, true); } };
-  $("#nu_add").onclick = () => run(() => http("POST", "/api/users", { username: $("#nu_u").value.trim(), full_name: $("#nu_n").value.trim(), password: $("#nu_p").value, role: $("#nu_r").value }), "Usuario creado");
+  $("#nu_c").oninput = (e) => { e.target.value = formatCedula(e.target.value); };
+  $("#nu_add").onclick = () => run(() => http("POST", "/api/users", { username: $("#nu_u").value.trim(), full_name: $("#nu_n").value.trim(),
+    password: $("#nu_p").value, role: $("#nu_r").value, cedula: $("#nu_c").value || null, cargo_id: Number($("#nu_g").value) || null }), "Usuario creado");
+  $("#ufilter").oninput = (e) => { const q = e.target.value.toLowerCase(); $$("[data-urow]").forEach((r) => r.classList.toggle("hidden", !r.dataset.urow.includes(q))); };
+  $$("[data-cargo]").forEach((s) => (s.onchange = () => run(() => http("PATCH", `/api/users/${s.dataset.cargo}`, { cargo_id: Number(s.value) }), "Cargo actualizado")));
+  $$("[data-ced]").forEach((b) => (b.onclick = () => {
+    const v = prompt("Cédula (000-000000-0000A). Dejá vacío para quitarla.", b.dataset.v);
+    if (v !== null) run(() => http("PATCH", `/api/users/${b.dataset.ced}`, { cedula: formatCedula(v) }), "Cédula actualizada");
+  }));
   $$("[data-role]").forEach((s) => (s.onchange = () => run(() => http("PATCH", `/api/users/${s.dataset.role}`, { role: s.value }), "Rol actualizado")));
   $$("[data-act]").forEach((b) => (b.onclick = () => run(() => http("PATCH", `/api/users/${b.dataset.act}`, { active: Number(b.dataset.v) }), "Usuario actualizado")));
   $$("[data-pw]").forEach((b) => (b.onclick = () => {
@@ -51,6 +67,11 @@ export async function renderSettings(root) {
   }));
   $("#ub_add").onclick = () => run(() => http("POST", "/api/ubicaciones", { grupo: $("#ub_g").value.trim(), estante: $("#ub_e").value.trim() }), "Ubicación agregada");
   $$("[data-ub]").forEach((b) => (b.onclick = () => run(() => http("PATCH", `/api/ubicaciones/${b.dataset.ub}`, { active: Number(b.dataset.v) }), "Actualizado")));
+}
+
+export function formatCedula(v) {
+  const raw = String(v || "").replace(/[^0-9a-zA-Z]/g, "").toUpperCase().slice(0, 14);
+  return [raw.slice(0, 3), raw.slice(3, 9), raw.slice(9)].filter(Boolean).join("-");
 }
 
 function simpleSection(title, path, rows) {

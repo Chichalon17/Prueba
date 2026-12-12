@@ -46,26 +46,37 @@ function render() {
   const pend = S.snap.requests.filter((r) => r.status === "pendiente").length;
   const badges = { carrito: ui.cart.length, solicitudes: pend, entregas: S.snap.requests.filter((r) => ["aprobada", "entregada_parcial"].includes(r.status)).length };
   const syncTxt = S.syncing ? "Sincronizando…" : !S.online ? `Sin conexión${S.queue.length ? ` · ${S.queue.length} por enviar` : ""}` : S.queue.length ? `${S.queue.length} por enviar` : "Sincronizado";
+  document.body.classList.add("has-nav");
+  document.body.classList.toggle("nav-off", navOff());
   app.innerHTML = `
     <header class="top">
-      <div class="title">Inventario HEMCO<span class="who">${esc(S.user.full_name)} · ${esc(S.user.role)}</span></div>
+      <button class="menu-btn" id="menuBtn" title="Mostrar u ocultar el menú">☰</button>
+      <div class="title">Inventario HEMCO<span class="who">${esc(S.user.full_name)} · ${esc(S.snap.cargos?.find((c) => c.id === S.user.cargo_id)?.name || S.user.role)}</span></div>
       <button class="sync ${!S.online || S.queue.length ? "off" : ""}" id="syncBtn">${syncTxt}</button>
     </header>
     <main id="view"></main>
-    <nav class="tabs">${tabs.map(([k, ic, label]) => `<button data-tab="${k}" class="${ui.tab === k ? "on" : ""}"><span class="ic">${ic}</span>${label}${badges[k] ? `<span class="badge">${badges[k]}</span>` : ""}</button>`).join("")}</nav>`;
-  $$("nav.tabs button").forEach((b) => (b.onclick = () => { ui.tab = b.dataset.tab; render(); window.scrollTo(0, 0); }));
+    <nav class="tabs"><div class="navlogo"><img src="icons/logo.png" alt="Mineros Nicaragua"></div>${tabs.map(([k, ic, label]) => `<button data-tab="${k}" class="${ui.tab === k ? "on" : ""}"><span class="ic">${ic}</span>${label}${badges[k] ? `<span class="badge">${badges[k]}</span>` : ""}</button>`).join("")}<button class="navhide" id="navHide">« Esconder menú</button></nav>`;
+  $$("nav.tabs button[data-tab]").forEach((b) => (b.onclick = () => { ui.tab = b.dataset.tab; render(); window.scrollTo(0, 0); }));
   $("#syncBtn").onclick = () => trySync();
+  $("#navHide").onclick = () => $("#menuBtn").click();
+  $("#menuBtn").onclick = () => {
+    const off = !document.body.classList.contains("nav-off");
+    document.body.classList.toggle("nav-off", off);
+    try { localStorage.setItem("nav_off", off ? "1" : "0"); } catch { /* sin almacenamiento */ }
+  };
   VIEWS[ui.tab]($("#view"));
 }
 export const rerender = render;
+function navOff() { try { return localStorage.getItem("nav_off") === "1"; } catch { return false; } }
 
 // ---------- login ----------
 function renderLogin(app) {
+  document.body.classList.remove("has-nav", "nav-off");
   app.innerHTML = `
     <div class="login">
       <div class="brand"><img src="icons/logo.png" alt="Mineros Nicaragua"><div>Inventario de herramientas y materiales</div></div>
       <form id="lf" class="card">
-        <label>Usuario</label><input name="u" autocomplete="username" autocapitalize="none" required>
+        <label>Usuario o cédula</label><input name="u" autocomplete="username" autocapitalize="none" required>
         <label>Contraseña</label><input name="p" type="password" autocomplete="current-password" required>
         <div style="height:14px"></div>
         <button class="btn block">Entrar</button>

@@ -114,6 +114,7 @@ async def snapshot(db, user: dict) -> dict:
         "plantas": await catalog.list_simple(db, "plantas"),
         "areas": await catalog.list_simple(db, "areas"),
         "categories": await catalog.list_simple(db, "categories"),
+        "cargos": await catalog.list_simple(db, "cargos"),
         "ubicaciones": await catalog.list_ubicaciones(db),
         "requests": requests,
         "lines": await _lines(db, [r["id"] for r in requests]),

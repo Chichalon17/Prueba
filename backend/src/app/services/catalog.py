@@ -4,7 +4,8 @@ from __future__ import annotations
 from ..errors import AppError, now_iso
 from .movements import record_movement
 
-SIMPLE = {"plantas": "Esa planta ya existe", "areas": "Esa área ya existe", "categories": "Esa categoría ya existe"}
+SIMPLE = {"plantas": "Esa planta ya existe", "areas": "Esa área ya existe", "categories": "Esa categoría ya existe",
+          "cargos": "Ese cargo ya existe"}
 
 
 async def list_simple(db, table: str, include_inactive=False):
