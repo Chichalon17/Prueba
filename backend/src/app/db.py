@@ -19,6 +19,49 @@ class Database(Protocol):
     async def batch(self, statements: list[Stmt]) -> None: ...
 
 
+def sql_literal(v) -> str:
+    """Convierte un valor de Python en un literal SQL seguro para SQLite."""
+    if v is None:
+        return "NULL"
+    if isinstance(v, bool):
+        return "1" if v else "0"
+    if isinstance(v, int):
+        return str(v)
+    if isinstance(v, float):
+        if v != v or v in (float("inf"), float("-inf")):
+            raise ValueError("número inválido")
+        return repr(v)
+    if isinstance(v, str):
+        return "'" + v.replace("\x00", "").replace("'", "''") + "'"
+    raise TypeError(f"Tipo no soportado en SQL: {type(v).__name__}")
+
+
+def inline_params(sql: str, params: Sequence[Any]) -> str:
+    """Reemplaza cada ? por su literal. Los ? dentro de comillas no se tocan."""
+    out, it, quote = [], iter(params), None
+    for ch in sql:
+        if quote:
+            out.append(ch)
+            if ch == quote:
+                quote = None
+        elif ch in ("'", '"'):
+            quote = ch
+            out.append(ch)
+        elif ch == "?":
+            try:
+                out.append(sql_literal(next(it)))
+            except StopIteration:
+                raise ValueError("Faltan parámetros para la consulta") from None
+        else:
+            out.append(ch)
+    if next(it, _END) is not _END:
+        raise ValueError("Sobran parámetros para la consulta")
+    return "".join(out)
+
+
+_END = object()
+
+
 class SqliteDatabase:
     def __init__(self, path: str = ":memory:"):
         self.conn = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
@@ -44,7 +87,7 @@ class SqliteDatabase:
         cur.execute("BEGIN")
         try:
             for sql, params in statements:
-                cur.execute(sql, tuple(params))
+                cur.execute(inline_params(sql, params))  # mismo camino que en D1
             cur.execute("COMMIT")
         except Exception:
             cur.execute("ROLLBACK")
@@ -82,13 +125,14 @@ class D1Database:  # pragma: no cover - solo corre dentro de Cloudflare Workers
         return meta.get("last_row_id")
 
     async def batch(self, statements):
-        # Se arma el arreglo directamente en JS: con una lista de Python los
-        # proxies de cada sentencia se destruían antes de llegar a D1.
+        # D1 + Pyodide destruye los valores ligados con bind() antes de que el
+        # batch se ejecute. Por eso aquí los valores van como literales SQL
+        # escapados (sql_literal) y cada sentencia se prepara sin bind().
         from js import Array  # type: ignore
 
         if not statements:
             return
         arr = Array.new()
         for sql, params in statements:
-            arr.push(self._prepare(sql, params))
+            arr.push(self.binding.prepare(inline_params(sql, params)))
         await self.binding.batch(arr)

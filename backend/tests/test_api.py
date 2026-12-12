@@ -265,3 +265,16 @@ async def test_cargo_and_cedula(client, h, seed):
     assert ana["cargo"] == "Eléctrico B" and ana["cedula"] == "001-120395-0012A"
     # entrar con la cédula
     assert (await client.post("/api/auth/login", json={"username": "001-120395-0012A", "password": "123456"})).status_code == 200
+
+
+async def test_inline_params_is_safe_and_equivalent(db, seed):
+    from app.db import inline_params
+    evil = "x'); DROP TABLE items; --"
+    sql = inline_params("INSERT INTO plantas (name) VALUES (?)", (evil,))
+    await db.execute(sql)
+    assert (await db.fetch_one("SELECT name FROM plantas WHERE name = ?", (evil,)))["name"] == evil
+    assert await db.fetch_one("SELECT COUNT(*) n FROM items")  # la tabla sigue ahí
+    assert inline_params("SELECT '?' , ?, ?, ?", (None, 1.5, True)) == "SELECT '?' , NULL, 1.5, 1"
+    import pytest
+    with pytest.raises(ValueError):
+        inline_params("SELECT ?, ?", (1,))
