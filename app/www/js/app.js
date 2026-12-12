@@ -4,6 +4,7 @@ import { playSplash } from "./splash.js";
 import { openScanner } from "./scanner.js";
 import { renderPanel } from "./panel.js";
 import { renderSettings } from "./settings.js";
+import { icon } from "./icons.js";
 
 // ---------- utilidades ----------
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -33,9 +34,9 @@ export function closeModal() { const m = $("#modal"); m.classList.add("hidden");
 const ui = { tab: null, cart: [], q: "", cat: null, ubic: "", reqFilter: "pendiente" };
 
 const TABS = {
-  trabajador: [["catalogo", "📦", "Catálogo"], ["carrito", "🛒", "Solicitud"], ["mis", "📋", "Mis pedidos"]],
-  encargado: [["inventario", "🗄️", "Inventario"], ["entregas", "🔄", "Entregas"], ["catalogo", "📦", "Pedir"], ["carrito", "🛒", "Solicitud"], ["mis", "📋", "Mis pedidos"]],
-  admin: [["solicitudes", "✅", "Solicitudes"], ["panel", "📊", "Panel"], ["inventario", "🗄️", "Inventario"], ["entregas", "🔄", "Entregas"], ["ajustes", "⚙️", "Ajustes"]],
+  trabajador: [["catalogo", "catalogo", "Catálogo"], ["carrito", "carrito", "Solicitud"], ["mis", "mis", "Mis pedidos"]],
+  encargado: [["inventario", "inventario", "Inventario"], ["entregas", "entregas", "Entregas"], ["catalogo", "catalogo", "Pedir"], ["carrito", "carrito", "Solicitud"], ["mis", "mis", "Mis pedidos"]],
+  admin: [["solicitudes", "solicitudes", "Solicitudes"], ["panel", "panel", "Panel"], ["inventario", "inventario", "Inventario"], ["entregas", "entregas", "Entregas"], ["ajustes", "ajustes", "Ajustes"]],
 };
 
 function render() {
@@ -53,13 +54,18 @@ function render() {
       <button class="menu-btn" id="menuBtn" title="Mostrar u ocultar el menú">☰</button>
       <div class="title">Inventario HEMCO<span class="who">${esc(S.user.full_name)} · ${esc(S.snap.cargos?.find((c) => c.id === S.user.cargo_id)?.name || S.user.role)}</span></div>
       <button class="sync ${!S.online || S.queue.length ? "off" : ""}" id="syncBtn">${syncTxt}</button>
+      <button class="sync logout" id="logoutBtn" title="Cerrar sesión">${icon("salir")}<span>Cerrar sesión</span></button>
     </header>
     <main id="view"></main>
-    <nav class="tabs"><div class="navlogo"><img src="icons/logo.png" alt="Mineros Nicaragua"></div>${tabs.map(([k, ic, label]) => `<button data-tab="${k}" class="${ui.tab === k ? "on" : ""}"><span class="ic">${ic}</span>${label}${badges[k] ? `<span class="badge">${badges[k]}</span>` : ""}</button>`).join("")}<button class="navhide" id="navHide">« Esconder menú</button></nav>`;
+    <nav class="tabs"><div class="navlogo"><img src="icons/logo.png" alt="Mineros Nicaragua"></div>${tabs.map(([k, ic, label]) => `<button data-tab="${k}" class="${ui.tab === k ? "on" : ""}">${icon(ic)}${label}${badges[k] ? `<span class="badge">${badges[k]}</span>` : ""}</button>`).join("")}<button class="navhide navout" id="navOut">Cerrar sesión</button><button class="navhide" id="navHide">« Esconder menú</button></nav>`;
   $$("nav.tabs button[data-tab]").forEach((b) => (b.onclick = () => { ui.tab = b.dataset.tab; render(); window.scrollTo(0, 0); }));
   $("#syncBtn").onclick = () => trySync();
   $("#navHide").onclick = () => $("#menuBtn").click();
+  const doLogout = async () => { if (!confirm("¿Cerrar sesión?")) return; await logout(); ui.cart = []; render(); };
+  $("#logoutBtn").onclick = doLogout;
+  $("#navOut").onclick = doLogout;
   $("#menuBtn").onclick = () => {
+    document.body.classList.add("anim");
     const off = !document.body.classList.contains("nav-off");
     document.body.classList.toggle("nav-off", off);
     try { localStorage.setItem("nav_off", off ? "1" : "0"); } catch { /* sin almacenamiento */ }
@@ -104,7 +110,7 @@ function filteredItems() {
 function searchBar(root, onScan) {
   const grupos = S.snap.ubicaciones;
   root.insertAdjacentHTML("beforeend", `
-    <div class="row" style="margin-bottom:10px"><input class="grow" id="q" placeholder="Buscar artículo o código…" value="${esc(ui.q)}"><button class="btn" id="scan">📷 Escanear</button></div>
+    <div class="row" style="margin-bottom:10px"><input class="grow" id="q" placeholder="Buscar artículo o código…" value="${esc(ui.q)}"><button class="btn" id="scan">${icon("camara")}<span>Escanear</span></button></div>
     <div class="chips"><button class="chip ${!ui.cat ? "on" : ""}" data-cat="">Todo</button>${S.snap.categories.map((c) => `<button class="chip ${ui.cat === c.id ? "on" : ""}" data-cat="${c.id}">${esc(c.name)}</button>`).join("")}</div>
     <select id="ubic" style="margin-bottom:12px"><option value="">Todas las ubicaciones</option>${grupos.map((u) => `<option value="${u.id}" ${ui.ubic === String(u.id) ? "selected" : ""}>${esc(u.grupo)}${u.estante ? " · " + esc(u.estante) : ""}</option>`).join("")}</select>
     <div id="list"></div>`);
@@ -130,7 +136,7 @@ function renderCatalog(root) {
       <div class="card row">
         <div class="grow"><div class="name">${esc(i.name)}</div><div class="muted">${esc(i.category || "")} · ${esc(ubic(i))}</div></div>
         <div class="stock ${i.available <= 0 ? "low" : ""}">${fmt(i.available)}<div class="muted small">${esc(i.unit)}</div></div>
-        <button class="btn sm" data-add="${i.id}">＋</button>
+        <button class="btn sm" data-add="${i.id}" title="Agregar a la solicitud">Agregar</button>
       </div>`).join("") : `<div class="empty">No hay artículos con ese filtro</div>`;
     $$("[data-add]", root).forEach((b) => (b.onclick = () => addToCart(S.snap.items.find((i) => i.id === Number(b.dataset.add)))));
   });
@@ -182,7 +188,7 @@ function reqCard(r, body = "") {
     <div class="row"><div class="grow"><span class="name">#${r.id ?? "nuevo"} · ${esc(r.worker)}</span><div class="muted small">${when(r.created_at)} · ${esc(r.planta)} · ${esc(r.area)}</div></div>${statusTag(r)}</div>
     ${r.comment ? `<div class="muted" style="margin-top:6px">“${esc(r.comment)}”</div>` : ""}
     ${r.reject_reason ? `<div class="muted" style="margin-top:6px">Motivo: ${esc(r.reject_reason)}</div>` : ""}
-    ${r.review_note && r.needs_review ? `<div class="small" style="margin-top:6px;color:var(--naranja)">⚠ ${esc(r.review_note)}</div>` : ""}
+    ${r.review_note && r.needs_review ? `<div class="small" style="margin-top:6px;color:var(--naranja)">Revisar: ${esc(r.review_note)}</div>` : ""}
     ${body || `<table style="margin-top:8px">${linesOf(r).map((l) => `<tr><td>${esc(l.item)}</td><td>${fmt(l.qty_approved ?? l.qty_requested)}</td><td class="muted small">${l.returnable ? "se devuelve" : "uso único"}</td></tr>`).join("")}</table>`}
   </div>`;
 }
@@ -271,7 +277,7 @@ function renderDeliveries(root) {
 
 // ---------- inventario (encargado / admin) ----------
 function renderInventory(root) {
-  root.innerHTML = `<div class="row"><h2 class="grow">Inventario</h2><button class="btn" id="newItem">＋ Nuevo</button></div>`;
+  root.innerHTML = `<div class="row"><h2 class="grow">Inventario</h2><button class="btn" id="newItem">${icon("mas")}<span>Nuevo</span></button></div>`;
   $("#newItem", root).onclick = () => itemForm(null);
   const setList = searchBar(root, (code) => {
     const it = S.snap.items.find((i) => i.barcode === code);
@@ -325,7 +331,7 @@ function itemForm(it, barcode = "") {
   const v = it || { name: "", barcode, unit: "unidad", min_stock: 0, default_returnable: 0, condition_note: "", category_id: null, ubicacion_id: null };
   const sheet = modal(`<h2>${it ? "Editar artículo" : "Nuevo artículo"}</h2>
     <label>Nombre</label><input id="f_name" value="${esc(v.name)}">
-    <label>Código de barras</label><div class="row"><input class="grow" id="f_bar" value="${esc(v.barcode || "")}"><button class="btn alt" id="f_scan">📷</button></div>
+    <label>Código de barras</label><div class="row"><input class="grow" id="f_bar" value="${esc(v.barcode || "")}"><button class="btn alt" id="f_scan" title="Escanear código">${icon("camara")}<span>Escanear</span></button></div>
     <label>Categoría</label><select id="f_cat"><option value="">—</option>${S.snap.categories.map((c) => `<option value="${c.id}" ${v.category_id === c.id ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select>
     <label>Ubicación (locker / estante)</label><select id="f_ub"><option value="">—</option>${S.snap.ubicaciones.map((u) => `<option value="${u.id}" ${v.ubicacion_id === u.id ? "selected" : ""}>${esc(u.grupo)}${u.estante ? " · " + esc(u.estante) : ""}</option>`).join("")}</select>
     <div class="grid2"><div><label>Unidad</label><input id="f_unit" value="${esc(v.unit)}"></div><div><label>Mínimo (alerta)</label><input id="f_min" type="number" min="0" step="any" value="${v.min_stock}"></div></div>

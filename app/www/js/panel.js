@@ -1,6 +1,7 @@
 // Panel del administrador: gráficas y exportación a Excel (necesita conexión).
 import { S, http } from "./api.js";
 import { $, esc, fmt, toast } from "./app.js";
+import { icon } from "./icons.js";
 
 const charts = [];
 const pf = { date_from: "", date_to: "", planta_id: "", area_id: "" };
@@ -13,7 +14,7 @@ export async function renderPanel(root) {
       <div><label>Hasta</label><input type="date" id="dt" value="${pf.date_to}"></div>
       <div><label>Plantel</label><select id="fp"><option value="">Todos</option>${S.snap.plantas.map((p) => `<option value="${p.id}" ${String(p.id) === pf.planta_id ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select></div>
       <div><label>Área</label><select id="fa"><option value="">Todas</option>${S.snap.areas.map((a) => `<option value="${a.id}" ${String(a.id) === pf.area_id ? "selected" : ""}>${esc(a.name)}</option>`).join("")}</select></div>
-    </div><div class="row" style="margin-top:12px"><button class="btn grow" id="apply">Aplicar filtros</button><button class="btn warn" id="xls">⬇ Exportar Excel</button></div></div>
+    </div><div class="row" style="margin-top:12px"><button class="btn grow" id="apply">Aplicar filtros</button><button class="btn warn" id="xls">${icon("descargar")}<span>Exportar Excel</span></button></div></div>
     <div id="pbody"><div class="empty">Cargando…</div></div>`;
   $("#apply").onclick = () => { pf.date_from = $("#df").value; pf.date_to = $("#dt").value; pf.planta_id = $("#fp").value; pf.area_id = $("#fa").value; renderPanel(root); };
   $("#xls").onclick = exportExcel;

@@ -1,10 +1,10 @@
 // Service worker: guarda la app para abrirla sin señal (PWA en iPhone/Android/PC).
-const CACHE = "hemco-app-v1";
+const CACHE = "hemco-app-v2";
 const SHELL = [
   "./", "index.html", "styles.css", "manifest.webmanifest",
   "js/app.js", "js/api.js", "js/store.js", "js/config.js", "js/splash.js", "js/scanner.js", "js/panel.js", "js/settings.js",
   "vendor/chart.umd.min.js", "vendor/xlsx.mini.min.js", "vendor/html5-qrcode.min.js",
-  "icons/icon-192.png", "icons/icon-512.png", "icons/logo.png",
+  "icons/icon-192.png", "icons/icon-512.png", "icons/logo.png", "js/icons.js",
 ];
 
 self.addEventListener("install", (e) => {
