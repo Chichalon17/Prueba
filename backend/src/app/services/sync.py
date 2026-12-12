@@ -91,7 +91,7 @@ async def apply_actions(db, user: dict, actions: list[dict]) -> list[dict]:
             except AppError as e:
                 res = {"client_id": cid, "status": "rejected", "message": e.message}
             except Exception as e:  # nunca bloquear la cola por una acción rota
-                res = {"client_id": cid, "status": "rejected", "message": f"Error inesperado: {type(e).__name__}"}
+                res = {"client_id": cid, "status": "rejected", "message": f"Error inesperado: {type(e).__name__}: {e}"[:300]}
         await db.execute("INSERT INTO sync_log (client_id, user_id, result, created_at) VALUES (?,?,?,?)",
                          (cid, user["id"], json.dumps(res, ensure_ascii=False), now_iso()))
         results.append(res)
