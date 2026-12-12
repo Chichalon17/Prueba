@@ -128,11 +128,12 @@ class D1Database:  # pragma: no cover - solo corre dentro de Cloudflare Workers
         # D1 + Pyodide destruye los valores ligados con bind() antes de que el
         # batch se ejecute. Por eso aquí los valores van como literales SQL
         # escapados (sql_literal) y cada sentencia se prepara sin bind().
-        from js import Array  # type: ignore
-
         if not statements:
             return
-        arr = Array.new()
-        for sql, params in statements:
-            arr.push(self.binding.prepare(inline_params(sql, params)))
-        await self.binding.batch(arr)
+        stmts = [self.binding.prepare(inline_params(sql, params)) for sql, params in statements]
+        try:
+            # SDK nuevo de Python Workers: acepta una lista de Python directamente
+            await self.binding.batch(stmts)
+        except TypeError:
+            from pyodide.ffi import to_js  # type: ignore
+            await self.binding.batch(to_js(stmts))
