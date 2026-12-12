@@ -14,7 +14,18 @@ def create_app(db=None, secret: str | None = None) -> FastAPI:
     app = FastAPI(title="Inventario HEMCO", docs_url="/api/docs", openapi_url="/api/openapi.json")
     app.state.db = db
     app.state.secret = secret
-    # La app (PWA en Pages, APK con Capacitor) llama desde otro origen
+
+    # Cualquier error inesperado vuelve como JSON (y con CORS), no como "sin conexión"
+    @app.middleware("http")
+    async def _catch_all(request: Request, call_next):
+        try:
+            return await call_next(request)
+        except Exception as exc:  # noqa: BLE001
+            import traceback
+            traceback.print_exc()
+            return JSONResponse({"detail": f"Error interno: {type(exc).__name__}: {exc}"[:300]}, status_code=500)
+
+    # La app (PWA, APK con Capacitor) llama desde otro origen; CORS va por fuera de todo
     app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
     @app.exception_handler(AppError)

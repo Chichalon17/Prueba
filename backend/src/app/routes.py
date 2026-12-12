@@ -33,6 +33,23 @@ async def health():
     return {"ok": True}
 
 
+@router.get("/diag")
+async def diag(db=Depends(get_db)):
+    """Diagnóstico sin datos sensibles: ¿responde la base? ¿cuánto tarda un hash?"""
+    import time
+    out = {}
+    try:
+        out["items"] = (await db.fetch_one("SELECT COUNT(*) AS n FROM items"))["n"]
+        out["admins"] = (await db.fetch_one("SELECT COUNT(*) AS n FROM users WHERE role='admin' AND username<>'sistema'"))["n"]
+    except Exception as e:  # noqa: BLE001
+        out["db_error"] = f"{type(e).__name__}: {e}"[:300]
+    t = time.perf_counter()
+    from .security import hash_password
+    hash_password("x")
+    out["hash_ms"] = round((time.perf_counter() - t) * 1000, 1)
+    return out
+
+
 @router.post("/auth/login")
 async def login(body: LoginIn, db=Depends(get_db), secret=Depends(get_secret)):
     u = await users_svc.get_by_username(db, body.username)
