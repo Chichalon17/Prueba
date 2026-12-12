@@ -34,19 +34,22 @@ async def health():
 
 
 @router.get("/diag")
-async def diag(db=Depends(get_db)):
+async def diag(part: str = "db", db=Depends(get_db)):
     """Diagnóstico sin datos sensibles: ¿responde la base? ¿cuánto tarda un hash?"""
     import time
-    out = {}
-    try:
+    out = {"part": part}
+    if part == "db":
+      try:
         out["items"] = (await db.fetch_one("SELECT COUNT(*) AS n FROM items"))["n"]
         out["admins"] = (await db.fetch_one("SELECT COUNT(*) AS n FROM users WHERE role='admin' AND username<>'sistema'"))["n"]
-    except Exception as e:  # noqa: BLE001
+      except Exception as e:  # noqa: BLE001
         out["db_error"] = f"{type(e).__name__}: {e}"[:300]
+      return out
+    import hashlib
+    n = int(part.split("-")[1]) if part.startswith("hash-") else 1000
     t = time.perf_counter()
-    from .security import hash_password
-    hash_password("x")
-    out["hash_ms"] = round((time.perf_counter() - t) * 1000, 1)
+    hashlib.pbkdf2_hmac("sha256", b"x", b"salt", n)
+    out["hash_ms"] = round((time.perf_counter() - t) * 1000, 2)
     return out
 
 
