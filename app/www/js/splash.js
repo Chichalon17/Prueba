@@ -24,26 +24,29 @@ export function playSplash() {
   const el = document.getElementById("splash");
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const rays = document.getElementById("rays"), seeds = document.getElementById("seeds");
+  // Cada semilla se dibuja UNA sola vez: las de arriba a la derecha aparecen
+  // con las demás y después se desprenden y se van (no quedan dobles).
   const N = 18;
+  const flyOrder = { "-50": 0, "-30": 1, "-10": 2, "-70": 3, "10": 4 };
   for (let i = 0; i < N; i++) {
     const ang = -90 + (360 / N) * i;
     if (ang > 45 && ang < 135) continue; // hueco donde nace el tallo
     const g = seedShape(CX, CY, 44, ang);
-    g.classList.add("ray");
-    g.style.animationDelay = `${0.25 + i * 0.025}s`;
-    rays.appendChild(g);
+    const pop = 0.25 + i * 0.025;
+    const k = flyOrder[String(ang)];
+    if (k === undefined) {
+      g.classList.add("ray");
+      g.style.animationDelay = `${pop}s`;
+      rays.appendChild(g);
+    } else {
+      g.classList.add("seed");
+      g.style.animationDelay = `${pop}s, ${1.0 + k * 0.15}s`;
+      g.style.setProperty("--dx", `${70 + k * 25}px`);
+      g.style.setProperty("--dy", `${-120 - k * 22}px`);
+      g.style.setProperty("--rot", `${25 + k * 12}deg`);
+      seeds.appendChild(g);
+    }
   }
-  // Semillas que se desprenden y vuelan hacia arriba a la derecha
-  const flying = [[-60, 0.9], [-35, 1.05], [-15, 1.2], [-80, 1.3], [5, 1.4]];
-  flying.forEach(([ang, delay], i) => {
-    const g = seedShape(CX, CY, 44, ang);
-    g.classList.add("seed");
-    g.style.animationDelay = `${delay}s`;
-    g.style.setProperty("--dx", `${70 + i * 25}px`);
-    g.style.setProperty("--dy", `${-120 - i * 22}px`);
-    g.style.setProperty("--rot", `${25 + i * 12}deg`);
-    seeds.appendChild(g);
-  });
   return new Promise((resolve) => {
     setTimeout(() => {
       el.classList.add("fade");

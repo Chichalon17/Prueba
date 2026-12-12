@@ -16,7 +16,7 @@ button, input, select, textarea { font: inherit; }
 #splash .dandelion { width: 150px; height: 180px; overflow: visible; }
 .stem { stroke-dasharray: 160; stroke-dashoffset: 160; animation: draw .6s ease-out forwards; }
 #rays .ray { opacity: 0; transform-origin: 100px 125px; animation: pop .35s ease-out forwards; }
-#seeds .seed { opacity: 0; animation: fly 1.6s ease-in forwards; }
+#seeds .seed { opacity: 0; transform-origin: 100px 125px; animation: pop .35s ease-out forwards, fly 1.6s ease-in forwards; }
 .splash-text { overflow: hidden; padding-bottom: 6px; }
 .mineros { font-weight: 800; font-size: 52px; letter-spacing: -1px; color: var(--verde); transform: translateY(110%); animation: up .6s .35s cubic-bezier(.2,.8,.2,1) forwards; }
 .nicaragua { font-weight: 700; font-size: 22px; letter-spacing: 3px; color: var(--naranja); opacity: 0; animation: fadein .5s .85s forwards; }
@@ -26,7 +26,8 @@ button, input, select, textarea { font: inherit; }
 @keyframes fadein { to { opacity: 1; } }
 @keyframes fly {
   0% { opacity: 1; transform: translate(0,0) rotate(0); }
-  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); }
+  70% { opacity: .8; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); visibility: hidden; }
 }
 @media (prefers-reduced-motion: reduce) { #splash * { animation: none !important; opacity: 1 !important; transform: none !important; stroke-dashoffset: 0 !important; } }
 @media (max-width: 420px) { .mineros { font-size: 40px; } .nicaragua { font-size: 17px; } #splash .dandelion { width: 110px; height: 140px; } }

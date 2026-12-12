@@ -14,6 +14,7 @@ App de inventario y solicitudes de herramientas, materiales y EPP.
 |---|---|
 | `backend/` | Servidor en Python (FastAPI) para Cloudflare Workers con base de datos D1 |
 | `backend/migrations/` | `0001` crea las tablas; `0002` carga el inventario inicial pasado de las fotos del cuaderno |
+| `desktop/` | App de escritorio para Windows (Electron) que empaqueta la misma app |
 | `app/www/` | La app (pantalla de inicio animada, pantallas por rol, escáner, gráficas, Excel, modo sin conexión) |
 | `data/` | Inventario inicial en Excel y CSV |
 | `.github/workflows/publicar.yml` | Publica el servidor, la app web y la APK cada vez que se suben cambios |
@@ -42,7 +43,7 @@ A partir de ahí, cada cambio que se sube vuelve a publicar todo solo.
 
 - **Android**: descargá `Inventario-HEMCO.apk` desde Releases en el teléfono, abrila y permití "instalar apps de origen desconocido".
 - **iPhone**: abrí `https://chichalon17.github.io/Prueba/` en **Safari**, tocá Compartir y luego **Agregar a pantalla de inicio**. Tiene que quedar instalada así para que funcione sin señal.
-- **PC**: abrí la misma dirección en Chrome o Edge. Podés instalarla con el ícono de instalar que aparece en la barra de direcciones.
+- **PC (Windows)**: descargá `Inventario-HEMCO-PC.exe` desde Releases (etiqueta *pc*) e instalalo. Si aparece "Windows protegió tu PC", tocá **Más información → Ejecutar de todas formas** (el instalador no está firmado). También funciona desde el navegador en la dirección de la app web.
 
 ## Inventario inicial
 

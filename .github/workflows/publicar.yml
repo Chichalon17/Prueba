@@ -138,3 +138,34 @@ jobs:
           gh release delete apk --yes --cleanup-tag || true
           gh release create apk Inventario-HEMCO.apk --title "Inventario HEMCO (Android)" \
             --notes "APK generada automáticamente desde el commit ${GITHUB_SHA::7}. Descargala en el teléfono y abrila para instalar."
+
+  pc:
+    # App de escritorio para Windows (instalador .exe) -> Releases, etiqueta "pc"
+    needs: servidor
+    if: always()
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Copiar la app y apuntarla al servidor
+        run: |
+          cp -r app/www desktop/www
+          if [ -n "${{ needs.servidor.outputs.api_url }}" ]; then
+            sed -i "s#^export const DEFAULT_API = .*#export const DEFAULT_API = \"${{ needs.servidor.outputs.api_url }}\";#" desktop/www/js/config.js
+          fi
+      - name: Compilar instalador de Windows
+        working-directory: desktop
+        run: |
+          npm install --no-audit --no-fund
+          npx electron-builder --win nsis --publish never
+      - name: Subir instalador a Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete pc --yes --cleanup-tag || true
+          gh release create pc "desktop/dist/Inventario-HEMCO-PC.exe" --title "Inventario HEMCO (PC Windows)" \
+            --notes "Instalador para Windows generado desde el commit ${GITHUB_SHA::7}. Si Windows muestra 'Windows protegió tu PC', tocá 'Más información' y 'Ejecutar de todas formas'."
