@@ -45,32 +45,6 @@ async def diag(part: str = "db", db=Depends(get_db)):
       except Exception as e:  # noqa: BLE001
         out["db_error"] = f"{type(e).__name__}: {e}"[:300]
       return out
-    if part == "req":
-      import uuid
-      from .services.movements import record_movement
-      from .errors import now_iso
-      w = await db.fetch_one("SELECT id FROM users WHERE role='trabajador' LIMIT 1")
-      pl = await db.fetch_one("SELECT id FROM plantas LIMIT 1")
-      ar = await db.fetch_one("SELECT id FROM areas LIMIT 1")
-      it = await db.fetch_one("SELECT id FROM items WHERE active=1 LIMIT 1")
-      out["ids"] = {"w": w and w["id"], "pl": pl and pl["id"], "ar": ar and ar["id"], "it": it and it["id"]}
-      if not (w and pl and ar and it):
-          return out
-      cid = "diag-" + str(uuid.uuid4())
-      stmts = [("INSERT INTO requests (client_id, worker_id, planta_id, area_id, comment, status, created_at) VALUES (?,?,?,?,?,'pendiente',?)",
-                (cid, w["id"], pl["id"], ar["id"], None, now_iso())),
-               ("INSERT INTO request_lines (request_id, item_id, qty_requested, returnable) VALUES ((SELECT id FROM requests WHERE client_id = ?), ?, ?, ?)",
-                (cid, it["id"], 1.0, 0)),
-               record_movement(type="solicitud_creada", user_id=w["id"], item_id=it["id"], qty=1.0, request_client_id=cid,
-                               planta_id=pl["id"], area_id=ar["id"]),
-               ("INSERT INTO plantas (name) VALUES ('HEMCO')", ())]  # falla a propósito para deshacer todo
-      try:
-          await db.batch(stmts)
-          out["result"] = "sin error (no debería pasar)"
-      except Exception as e:  # noqa: BLE001
-          out["result"] = f"{type(e).__name__}: {e}"[:400]
-      out["left_behind"] = (await db.fetch_one("SELECT COUNT(*) n FROM requests WHERE client_id = ?", (cid,)))["n"]
-      return out
     from .security import _pbkdf2
     n = int(part.split("-")[1]) if part.startswith("hash-") else 1000
     t = time.perf_counter()
