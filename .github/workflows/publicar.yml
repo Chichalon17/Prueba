@@ -90,6 +90,8 @@ jobs:
       url: ${{ steps.pages.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Marcar versión (para que los navegadores carguen lo nuevo)
+        run: sed -i "s/__V__/${GITHUB_SHA::7}/g" app/www/index.html app/www/sw.js
       - name: Apuntar la app al servidor
         if: needs.servidor.outputs.api_url != ''
         run: sed -i "s#^export const DEFAULT_API = .*#export const DEFAULT_API = \"${{ needs.servidor.outputs.api_url }}\";#" app/www/js/config.js
@@ -108,6 +110,8 @@ jobs:
         with: { node-version: 22 }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
+      - name: Marcar versión (para que los navegadores carguen lo nuevo)
+        run: sed -i "s/__V__/${GITHUB_SHA::7}/g" app/www/index.html app/www/sw.js
       - name: Apuntar la app al servidor
         if: needs.servidor.outputs.api_url != ''
         run: sed -i "s#^export const DEFAULT_API = .*#export const DEFAULT_API = \"${{ needs.servidor.outputs.api_url }}\";#" app/www/js/config.js
@@ -151,6 +155,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
+      - name: Marcar versión (para que los navegadores carguen lo nuevo)
+        run: sed -i "s/__V__/${GITHUB_SHA::7}/g" app/www/index.html app/www/sw.js
       - name: Copiar la app y apuntarla al servidor
         run: |
           cp -r app/www desktop/www

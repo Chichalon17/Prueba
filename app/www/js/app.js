@@ -371,7 +371,13 @@ onChange(() => { if (!$("#modal").classList.contains("hidden")) return; render()
   const splash = playSplash();
   await boot();
   if ("serviceWorker" in navigator && location.protocol.startsWith("http") && !window.Capacitor) {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
+    // Cuando se publica una versión nueva, la app se recarga sola una vez
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (hadController && !reloaded) { reloaded = true; location.reload(); }
+    });
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then((r) => r.update()).catch(() => {});
   }
   await splash;
   render();
