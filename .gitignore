@@ -6,3 +6,5 @@ backend/.wrangler/
 __pycache__/
 *.db
 .DS_Store
+*.jks
+*.keystore

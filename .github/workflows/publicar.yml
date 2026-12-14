@@ -134,12 +134,34 @@ jobs:
             cp www/icons/icon-192.png "$d/ic_launcher.png"; cp www/icons/icon-192.png "$d/ic_launcher_round.png"
           done
           npx cap sync android
+      - name: Número de versión (para que Android acepte la actualización)
+        working-directory: app/android
+        run: |
+          sed -i "s/versionCode [0-9]*/versionCode ${{ github.run_number }}/" app/build.gradle
+          sed -i "s/versionName \"[^\"]*\"/versionName \"1.0.${{ github.run_number }}\"/" app/build.gradle
+          grep -E "versionCode|versionName" app/build.gradle
       - name: Compilar APK
         working-directory: app/android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
           cp app/build/outputs/apk/debug/app-debug.apk ../../Inventario-HEMCO.apk
+      - name: Firmar con la llave fija (las actualizaciones se instalan encima)
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KS_B64" ] || [ -z "$KS_PASS" ]; then
+            echo "::warning::Faltan ANDROID_KEYSTORE_BASE64 / ANDROID_KEYSTORE_PASSWORD: la APK queda con firma temporal y no se podrá actualizar encima"
+            exit 0
+          fi
+          echo "$KS_B64" | base64 -d > /tmp/hemco.jks
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" sign --ks /tmp/hemco.jks --ks-key-alias hemco --ks-pass env:KS_PASS --key-pass env:KS_PASS \
+            --out Inventario-HEMCO-firmada.apk Inventario-HEMCO.apk
+          "$BT/apksigner" verify --print-certs Inventario-HEMCO-firmada.apk | head -3
+          mv Inventario-HEMCO-firmada.apk Inventario-HEMCO.apk
+          rm -f /tmp/hemco.jks
       - name: Subir APK a Releases
         env:
           GH_TOKEN: ${{ github.token }}
