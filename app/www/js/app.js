@@ -1,5 +1,4 @@
 import { S, act, boot, http, login, logout, onChange, refresh, trySync, lineKeyPayload, reqKeyPayload } from "./api.js";
-import { apiBase, setApiBase } from "./config.js";
 import { playSplash } from "./splash.js";
 import { openScanner } from "./scanner.js";
 import { renderPanel } from "./panel.js";
@@ -104,9 +103,7 @@ function renderLogin(app) {
         <button class="btn block">Entrar</button>
         <p class="muted small" style="text-align:center">La primera vez necesitás internet. Después la app funciona sin señal.</p>
       </form>
-      <details class="muted small"><summary>Servidor</summary><input id="srv" value="${esc(apiBase())}"><button class="btn alt sm" id="srvSave" style="margin-top:6px">Guardar</button></details>
     </div>`;
-  $("#srvSave").onclick = () => { setApiBase($("#srv").value); toast("Servidor guardado"); };
   $("#lf").onsubmit = async (e) => {
     e.preventDefault();
     const btn = $("button", e.target); btn.disabled = true;
