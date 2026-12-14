@@ -32,12 +32,19 @@ export async function renderSettings(root) {
     </div>
     <p class="muted small">Con la cédula el trabajador también puede entrar en lugar del usuario.</p><div style="height:10px"></div><button class="btn" id="nu_add">Crear usuario</button></div>
     <input id="ufilter" placeholder="Buscar usuario, cédula o cargo…" style="margin-bottom:10px">
-    ${users.map((u) => `<div class="card row" data-urow="${esc((u.full_name + " " + u.username + " " + (u.cedula || "") + " " + (u.cargo || "")).toLowerCase())}"><div class="grow"><div class="name">${esc(u.full_name)} ${u.cargo ? `<span class="tag">${esc(u.cargo)}</span>` : ""} ${u.active ? "" : '<span class="tag cancelada">Inactivo</span>'}</div><div class="muted small">${esc(u.username)}${u.cedula ? " · " + esc(u.cedula) : ""}</div></div>
-      <select data-cargo="${u.id}" style="width:auto" title="Cargo">${cargoOpts(u.cargo_id)}</select>
-      <button class="btn alt sm" data-ced="${u.id}" data-v="${esc(u.cedula || "")}">Cédula</button>
-      <select data-role="${u.id}" style="width:auto">${Object.entries(ROLES).map(([k, v]) => `<option value="${k}" ${u.role === k ? "selected" : ""}>${v}</option>`).join("")}</select>
-      <button class="btn alt sm" data-pw="${u.id}">Contraseña</button>
-      ${u.id === S.user.id ? "" : `<button class="btn ${u.active ? "danger" : "alt"} sm" data-act="${u.id}" data-v="${u.active ? 0 : 1}">${u.active ? "Desactivar" : "Activar"}</button>`}</div>`).join("")}`)}
+    ${users.map((u) => `<div class="card ucard" data-urow="${esc((u.full_name + " " + u.username + " " + (u.cedula || "") + " " + (u.cargo || "")).toLowerCase())}">
+      <div class="name">${esc(u.full_name)}</div>
+      <div class="utags">${u.cargo ? `<span class="tag">${esc(u.cargo)}</span>` : ""}<span class="tag alt">${ROLES[u.role] || u.role}</span>${u.active ? "" : '<span class="tag cancelada">Inactivo</span>'}</div>
+      <div class="muted small">Usuario: ${esc(u.username)}${u.cedula ? " · Cédula: " + esc(u.cedula) : ""}</div>
+      <div class="ugrid">
+        <div><label>Cargo</label><select data-cargo="${u.id}">${cargoOpts(u.cargo_id)}</select></div>
+        <div><label>Rol en la app</label><select data-role="${u.id}">${Object.entries(ROLES).map(([k, v]) => `<option value="${k}" ${u.role === k ? "selected" : ""}>${v.replace(" de inventario", "")}</option>`).join("")}</select></div>
+      </div>
+      <div class="uact">
+        <button class="btn alt sm" data-ced="${u.id}" data-v="${esc(u.cedula || "")}">Cédula</button>
+        <button class="btn alt sm" data-pw="${u.id}">Contraseña</button>
+        ${u.id === S.user.id ? "" : `<button class="btn ${u.active ? "danger" : "alt"} sm" data-act="${u.id}" data-v="${u.active ? 0 : 1}">${u.active ? "Desactivar" : "Activar"}</button>`}
+      </div></div>`).join("")}`)}
     ${sec("plantas", "Planteles", plantas.length, simpleSection("plantas", plantas))}
     ${sec("areas", "Áreas de la empresa", areas.length, simpleSection("areas", areas))}
     ${sec("categories", "Categorías", cats.length, simpleSection("categories", cats))}

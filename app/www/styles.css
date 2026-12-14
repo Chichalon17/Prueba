@@ -155,3 +155,15 @@ nav.tabs button.navout { display: none; }
   .sact { flex: 1; }
   .sact .btn { flex: 1; }
 }
+
+/* ---------- tarjetas de usuario (Ajustes) ---------- */
+.tag { white-space: nowrap; }
+.tag.alt { background: #eef1f5; color: #44505c; }
+.ucard .name { font-size: 16px; }
+.ucard .utags { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; }
+.ucard .ugrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+.ucard .ugrid label { margin: 4px 0; }
+.ucard .ugrid select { width: 100%; }
+.ucard .uact { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.ucard .uact .btn { flex: 1; min-width: 110px; }
+@media (min-width: 900px) { .ucard .uact .btn { flex: 0 0 auto; } }
