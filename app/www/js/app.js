@@ -39,8 +39,12 @@ const TABS = {
   admin: [["solicitudes", "solicitudes", "Solicitudes"], ["panel", "panel", "Panel"], ["inventario", "inventario", "Inventario"], ["entregas", "entregas", "Entregas"], ["ajustes", "ajustes", "Ajustes"]],
 };
 
+let lastTab = null;
 function render() {
   const app = $("#app");
+  const sameTab = lastTab === ui.tab;
+  const chipsPos = sameTab ? $$(".chips").map((c) => c.scrollLeft) : [];
+  const pageY = sameTab ? window.scrollY : 0;
   if (!S.token) return renderLogin(app);
   const tabs = TABS[S.user.role];
   if (!tabs.some((t) => t[0] === ui.tab)) ui.tab = tabs[0][0];
@@ -71,6 +75,18 @@ function render() {
     try { localStorage.setItem("nav_off", off ? "1" : "0"); } catch { /* sin almacenamiento */ }
   };
   VIEWS[ui.tab]($("#view"));
+  lastTab = ui.tab;
+  // Los filtros quedan donde estaban y el elegido siempre a la vista
+  $$(".chips").forEach((c, i) => {
+    if (chipsPos[i] != null) c.scrollLeft = chipsPos[i];
+    const on = c.querySelector(".chip.on");
+    if (on) {
+      const cr = c.getBoundingClientRect(), r = on.getBoundingClientRect();
+      if (r.left < cr.left) c.scrollLeft -= cr.left - r.left + 16;
+      else if (r.right > cr.right) c.scrollLeft += r.right - cr.right + 16;
+    }
+  });
+  if (sameTab) window.scrollTo(0, pageY);
 }
 export const rerender = render;
 function navOff() { try { return localStorage.getItem("nav_off") === "1"; } catch { return false; } }

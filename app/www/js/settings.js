@@ -43,7 +43,7 @@ export async function renderSettings(root) {
     ${sec("categories", "Categorías", cats.length, simpleSection("categories", cats))}
     ${sec("cargos", "Cargos", cargos.length, simpleSection("cargos", cargos))}
     ${sec("ubicaciones", "Ubicaciones (locker / estante)", ubics.length, `<div class="card row"><input class="grow" id="ub_g" placeholder="Locker o área, ej. Locker 4"><input class="grow" id="ub_e" placeholder="Estante, ej. Estante 2"><button class="btn" id="ub_add">Agregar</button></div>
-    <div class="card">${ubics.map((u) => `<div class="row" style="padding:4px 0"><div class="grow">${esc(u.grupo)}${u.estante ? " · " + esc(u.estante) : ""}</div><button class="btn alt sm" data-ub="${u.id}" data-v="${u.active ? 0 : 1}">${u.active ? "Ocultar" : "Mostrar"}</button></div>`).join("")}</div>`)}`;
+    <div class="card">${ubics.map((u) => `<div class="srow"><div class="sname">${esc(u.grupo)}${u.estante ? " · " + esc(u.estante) : ""}</div><div class="sact"><button class="btn alt sm" data-ub="${u.id}" data-v="${u.active ? 0 : 1}">${u.active ? "Ocultar" : "Mostrar"}</button></div></div>`).join("")}</div>`)}`;
   $$("details.acc").forEach((d) => (d.ontoggle = () => { if (d.open) openSecs.add(d.dataset.sec); else openSecs.delete(d.dataset.sec); }));
 
   const run = async (fn, ok) => { try { await fn(); await refresh(); toast(ok); renderSettings(root); } catch (e) { toast(e.message, true); } };
@@ -82,7 +82,7 @@ export function formatCedula(v) {
 
 function simpleSection(path, rows) {
   return `<div class="card row"><input class="grow" id="add_${path}" placeholder="Nombre nuevo"><button class="btn" data-add="${path}">Agregar</button></div>
-    <div class="card">${rows.map((r) => `<div class="row" style="padding:4px 0"><div class="grow">${esc(r.name)} ${r.active ? "" : '<span class="tag cancelada">Inactivo</span>'}</div>
+    <div class="card">${rows.map((r) => `<div class="srow"><div class="sname">${esc(r.name)} ${r.active ? "" : '<span class="tag cancelada">Inactivo</span>'}</div><div class="sact">
       <button class="btn alt sm" data-ren="${path}" data-id="${r.id}" data-name="${esc(r.name)}">Renombrar</button>
-      <button class="btn alt sm" data-tog="${path}" data-id="${r.id}" data-v="${r.active ? 0 : 1}">${r.active ? "Desactivar" : "Activar"}</button></div>`).join("") || '<div class="muted">Vacío</div>'}</div>`;
+      <button class="btn alt sm" data-tog="${path}" data-id="${r.id}" data-v="${r.active ? 0 : 1}">${r.active ? "Desactivar" : "Activar"}</button></div></div>`).join("") || '<div class="muted">Vacío</div>'}</div>`;
 }
