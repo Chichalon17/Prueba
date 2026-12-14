@@ -39,6 +39,39 @@ const TABS = {
 };
 
 let lastTab = null;
+let renderedSnap = null;
+const navBadges = () => ({
+  carrito: ui.cart.length,
+  solicitudes: S.snap.requests.filter((r) => r.status === "pendiente").length,
+  entregas: S.snap.requests.filter((r) => ["aprobada", "entregada_parcial"].includes(r.status)).length,
+});
+const syncText = () => (S.syncing ? "Sincronizando…" : !S.online ? `Sin conexión${S.queue.length ? ` · ${S.queue.length} por enviar` : ""}` : S.queue.length ? `${S.queue.length} por enviar` : "Sincronizado");
+
+// Solo refresca el indicador de sincronización y los contadores, sin tocar la pantalla
+function updateChrome() {
+  const b = $("#syncBtn");
+  if (b) { b.textContent = syncText(); b.classList.toggle("off", !S.online || S.queue.length > 0); }
+  const badges = navBadges();
+  $$("nav.tabs button[data-tab]").forEach((btn) => {
+    const n = badges[btn.dataset.tab], old = btn.querySelector(".badge");
+    if (n) { if (old) old.textContent = n; else btn.insertAdjacentHTML("beforeend", `<span class="badge">${n}</span>`); }
+    else if (old) old.remove();
+  });
+}
+
+// ¿Hay alguien escribiendo o con un formulario a medio llenar?
+function isEditing() {
+  const v = $("#view");
+  if (!v) return false;
+  const a = document.activeElement;
+  if (a && v.contains(a) && ["INPUT", "TEXTAREA", "SELECT"].includes(a.tagName) && a.id !== "q") return true;
+  return !!v.querySelector("[data-dirty]");
+}
+document.addEventListener("input", (e) => {
+  const v = $("#view");
+  if (v && v.contains(e.target) && e.target.id !== "q") e.target.dataset.dirty = "1";
+});
+
 function render() {
   const app = $("#app");
   const sameTab = lastTab === ui.tab;
@@ -47,9 +80,9 @@ function render() {
   if (!S.token) return renderLogin(app);
   const tabs = TABS[S.user.role];
   if (!tabs.some((t) => t[0] === ui.tab)) ui.tab = tabs[0][0];
-  const pend = S.snap.requests.filter((r) => r.status === "pendiente").length;
-  const badges = { carrito: ui.cart.length, solicitudes: pend, entregas: S.snap.requests.filter((r) => ["aprobada", "entregada_parcial"].includes(r.status)).length };
-  const syncTxt = S.syncing ? "Sincronizando…" : !S.online ? `Sin conexión${S.queue.length ? ` · ${S.queue.length} por enviar` : ""}` : S.queue.length ? `${S.queue.length} por enviar` : "Sincronizado";
+  const badges = navBadges();
+  const syncTxt = syncText();
+  renderedSnap = S.snap;
   document.body.classList.add("has-nav");
   document.body.classList.toggle("nav-off", navOff());
   app.innerHTML = `
@@ -378,7 +411,16 @@ const VIEWS = {
 
 // ---------- arranque ----------
 window.addEventListener("sync-rejected", (e) => toast("El servidor no aceptó: " + e.detail.join(" · "), true));
-onChange(() => { if (!$("#modal").classList.contains("hidden")) return; render(); });
+// Al sincronizar en segundo plano: nunca se borra lo que se está escribiendo.
+// Ajustes y Panel no se redibujan solos; las listas solo si nadie está editando.
+onChange(() => {
+  if (!S.token || !$("#view")) return render();
+  updateChrome();
+  if (!$("#modal").classList.contains("hidden")) return;
+  if (S.snap === renderedSnap) return;
+  if (["ajustes", "panel"].includes(ui.tab) || isEditing()) return;
+  render();
+});
 
 (async () => {
   const splash = playSplash();
