@@ -15,7 +15,7 @@ export async function renderSettings(root) {
   root.innerHTML = `<h2>Ajustes</h2>
     <div class="row" style="margin-bottom:12px"><button class="btn alt" id="sync">Sincronizar ahora</button><button class="btn alt" id="out">Cerrar sesión</button></div>
     <div id="sbody"><div class="empty">Cargando…</div></div>`;
-  $("#sync").onclick = () => trySync();
+  $("#sync").onclick = () => trySync({ force: true });
   $("#out").onclick = async () => { await logout(); rerender(); };
   let users;
   try { users = await http("GET", "/api/users"); }

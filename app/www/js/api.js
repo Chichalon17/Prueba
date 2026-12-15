@@ -50,9 +50,14 @@ export async function boot() {
   S.user = saved.user || null;
   S.snap = (await store.get("snap")) || S.snap;
   S.queue = (await store.get("queue")) || [];
-  window.addEventListener("online", () => { S.online = true; emit(); trySync(); });
+  window.addEventListener("online", () => { S.online = true; emit(); trySync({ force: true }); });
   window.addEventListener("offline", () => { S.online = false; emit(); });
-  setInterval(() => trySync(), 60_000);
+  // Sincronización automática cada 5 minutos, solo con la app en pantalla
+  // (cuida el límite diario de lecturas del plan gratis de Cloudflare)
+  setInterval(() => { if (document.visibilityState === "visible") trySync(); }, AUTO_SYNC_MS);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") trySync({ maxAge: 2 * 60_000 });
+  });
 }
 
 export async function login(username, password) {
@@ -74,8 +79,12 @@ export async function logout() {
   emit();
 }
 
+const AUTO_SYNC_MS = 5 * 60_000;
+let lastRefresh = 0;
+
 export async function refresh() {
   const snap = await http("GET", "/api/sync/snapshot");
+  lastRefresh = Date.now();
   // Mantener visibles las acciones locales que aún no se enviaron
   S.snap = snap;
   for (const a of S.queue) applyLocal(a);
@@ -96,8 +105,11 @@ export async function act(type, payload) {
   return a;
 }
 
-export async function trySync() {
+// Envía lo pendiente y trae datos nuevos. Si no había nada que enviar, solo
+// pide el inventario si la copia local tiene más de maxAge (por defecto ~5 min).
+export async function trySync({ force = false, maxAge = AUTO_SYNC_MS - 15_000 } = {}) {
   if (S.syncing || !S.token) return;
+  if (!force && !S.queue.length && Date.now() - lastRefresh < maxAge) return;
   S.syncing = true; emit();
   const rejected = [];
   try {

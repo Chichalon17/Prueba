@@ -94,8 +94,8 @@ function render() {
     </header>
     <main id="view"></main>
     <nav class="tabs"><div class="navlogo"><img src="icons/logo.png" alt="Mineros Nicaragua"></div>${tabs.map(([k, ic, label]) => `<button data-tab="${k}" class="${ui.tab === k ? "on" : ""}">${icon(ic)}${label}${badges[k] ? `<span class="badge">${badges[k]}</span>` : ""}</button>`).join("")}<button class="navhide navout" id="navOut">Cerrar sesión</button><button class="navhide" id="navHide">« Esconder menú</button></nav>`;
-  $$("nav.tabs button[data-tab]").forEach((b) => (b.onclick = () => { ui.tab = b.dataset.tab; render(); window.scrollTo(0, 0); }));
-  $("#syncBtn").onclick = () => trySync();
+  $$("nav.tabs button[data-tab]").forEach((b) => (b.onclick = () => { ui.tab = b.dataset.tab; render(); window.scrollTo(0, 0); trySync({ maxAge: 60_000 }); }));
+  $("#syncBtn").onclick = () => trySync({ force: true });
   $("#navHide").onclick = () => $("#menuBtn").click();
   const doLogout = async () => { if (!confirm("¿Cerrar sesión?")) return; await logout(); ui.cart = []; render(); };
   $("#logoutBtn").onclick = doLogout;
@@ -436,7 +436,7 @@ onChange(() => {
   }
   await splash;
   render();
-  if (S.token) trySync();
+  if (S.token) trySync({ force: true });
 })();
 
 export { ui, logout };
