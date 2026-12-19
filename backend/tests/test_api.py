@@ -300,3 +300,36 @@ async def test_cable_en_metros_con_rollos(client, h, seed):
     # quitar la presentación
     await client.patch(f"/api/items/{iid}", json={"pack_unit": ""}, headers=h["enc"])
     assert (await item(client, h["enc"], iid))["pack_unit"] is None
+
+
+class FakeSender:
+    def __init__(self, dead=()):
+        self.sent, self.dead = [], set(dead)
+
+    async def send(self, tokens, title, body, data):
+        self.sent.append((sorted(tokens), title, body, data))
+        return [t for t in tokens if t in self.dead]
+
+
+async def test_admins_get_notified_of_new_requests(client, h, seed, db):
+    fake = FakeSender(dead={"tok-viejo-xxxxxxxx"})
+    client._transport.app.state.push = fake
+    assert (await client.post("/api/push/register", json={"token": "tok-admin-12345"}, headers=h["admin"])).status_code == 200
+    await client.post("/api/push/register", json={"token": "tok-viejo-xxxxxxxx"}, headers=h["admin"])
+    await client.post("/api/push/register", json={"token": "tok-juan-123456"}, headers=h["juan"])  # trabajador: no recibe
+    await new_req(client, h["juan"], seed, [{"item_id": seed["guantes"], "qty": 2}])
+    assert len(fake.sent) == 1
+    toks, title, body, data = fake.sent[0]
+    assert toks == ["tok-admin-12345", "tok-viejo-xxxxxxxx"] and title.startswith("Nueva solicitud #") and "Juan" in title
+    assert "Guantes (2 unidad)" in body and data["type"] == "new_request"
+    assert await db.fetch_one("SELECT 1 FROM push_tokens WHERE token='tok-viejo-xxxxxxxx'") is None  # limpiado
+    # también por la cola sin conexión
+    await client.post("/api/sync", json={"actions": [{"client_id": "n-1", "type": "create_request", "payload": {
+        "planta_id": seed["planta"], "area_id": seed["area"], "lines": [{"item_id": seed["taladro"], "qty": 1}]}}]}, headers=h["pedro"])
+    assert len(fake.sent) == 2 and "Pedro" in fake.sent[1][1]
+    # una falla al notificar nunca rompe la solicitud
+    class Boom:
+        async def send(self, *a):
+            raise RuntimeError("sin internet")
+    client._transport.app.state.push = Boom()
+    await new_req(client, h["juan"], seed, [{"item_id": seed["guantes"], "qty": 1}])

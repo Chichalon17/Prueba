@@ -74,9 +74,16 @@ jobs:
         working-directory: backend
         env:
           JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          FCM_SERVICE_ACCOUNT: ${{ secrets.FCM_SERVICE_ACCOUNT }}
         run: |
           uv run pywrangler deploy | tee /tmp/deploy.log
           printf '%s' "$JWT_SECRET" | npx -y wrangler@latest secret put JWT_SECRET
+          # Notificaciones: cuenta de servicio de Firebase (si está configurada)
+          if [ -n "$FCM_SERVICE_ACCOUNT" ]; then
+            printf '%s' "$FCM_SERVICE_ACCOUNT" | npx -y wrangler@latest secret put FCM_SERVICE_ACCOUNT
+          else
+            echo "::notice::Sin FCM_SERVICE_ACCOUNT: el servidor no enviará notificaciones"
+          fi
           URL=$(grep -oE 'https://[a-zA-Z0-9.-]+\.workers\.dev' /tmp/deploy.log | head -1)
           echo "api_url=$URL" >> $GITHUB_OUTPUT
           curl -fsS "$URL/api/health"
@@ -122,6 +129,8 @@ jobs:
         run: sed -i "s#^export const DEFAULT_API = .*#export const DEFAULT_API = \"${{ needs.servidor.outputs.api_url }}\";#" app/www/js/config.js
       - name: Preparar proyecto Android
         working-directory: app
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
           npm ci
           npm run vendor
@@ -133,6 +142,16 @@ jobs:
           for d in android/app/src/main/res/mipmap-*; do
             cp www/icons/icon-192.png "$d/ic_launcher.png"; cp www/icons/icon-192.png "$d/ic_launcher_round.png"
           done
+          # Notificaciones (Firebase): solo si está el google-services.json
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+            sed -i 's/^export const PUSH_ENABLED = false;/export const PUSH_ENABLED = true;/' www/js/config.js
+            cp -r android-res/* android/app/src/main/res/
+            sed -i 's#</application>#    <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_notify" />\n        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="solicitudes" />\n        <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@android:color/holo_green_dark" />\n    </application>#' android/app/src/main/AndroidManifest.xml
+            grep -c "default_notification_icon" android/app/src/main/AndroidManifest.xml
+          else
+            echo "::notice::Sin GOOGLE_SERVICES_JSON: la APK se compila sin notificaciones"
+          fi
           npx cap sync android
       - name: Número de versión (para que Android acepte la actualización)
         working-directory: app/android

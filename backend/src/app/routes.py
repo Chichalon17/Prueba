@@ -6,10 +6,10 @@ from typing import Literal, Optional
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
-from .deps import current_user, get_db, get_secret, require_roles
+from .deps import current_user, get_db, get_push, get_secret, require_roles
 from .errors import AppError
 from .security import create_token, verify_password
-from .services import catalog, reports, sync
+from .services import catalog, push, reports, sync
 from .services import requests as reqs
 from .services import users as users_svc
 
@@ -294,9 +294,10 @@ class ReviewIn(BaseModel):
 
 
 @router.post("/requests", status_code=201)
-async def requests_create(body: RequestIn, user=Depends(current_user), db=Depends(get_db)):
+async def requests_create(body: RequestIn, user=Depends(current_user), db=Depends(get_db), sender=Depends(get_push)):
     rid = await reqs.create_request(db, user["id"], body.planta_id, body.area_id,
                                     [ln.model_dump() for ln in body.lines], body.comment, body.client_id)
+    await push.notify_new_requests(db, sender, [rid])
     return await reqs.get_request(db, rid)
 
 
@@ -362,8 +363,12 @@ class SyncIn(BaseModel):
 
 
 @router.post("/sync")
-async def sync_post(body: SyncIn, user=Depends(current_user), db=Depends(get_db)):
-    results = await sync.apply_actions(db, user, [a.model_dump() for a in body.actions])
+async def sync_post(body: SyncIn, user=Depends(current_user), db=Depends(get_db), sender=Depends(get_push)):
+    actions = [a.model_dump() for a in body.actions]
+    results = await sync.apply_actions(db, user, actions)
+    creates = {a["client_id"] for a in actions if a["type"] == "create_request"}
+    new_ids = [r["server_id"] for r in results if r["client_id"] in creates and r["status"] == "applied" and r.get("server_id")]
+    await push.notify_new_requests(db, sender, new_ids)
     from .errors import now_iso
     return {"results": results, "snapshot_at": now_iso()}
 
@@ -371,6 +376,24 @@ async def sync_post(body: SyncIn, user=Depends(current_user), db=Depends(get_db)
 @router.get("/sync/snapshot")
 async def sync_snapshot(user=Depends(current_user), db=Depends(get_db)):
     return await sync.snapshot(db, user)
+
+
+# ---------- notificaciones ----------
+class PushIn(BaseModel):
+    token: str = Field(min_length=10)
+    platform: str = "android"
+
+
+@router.post("/push/register")
+async def push_register(body: PushIn, user=Depends(current_user), db=Depends(get_db)):
+    await push.register_token(db, user["id"], body.token, body.platform)
+    return {"ok": True}
+
+
+@router.post("/push/unregister")
+async def push_unregister(body: PushIn, user=Depends(current_user), db=Depends(get_db)):
+    await push.unregister_token(db, user["id"], body.token)
+    return {"ok": True}
 
 
 # ---------- reportes ----------

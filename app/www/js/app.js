@@ -4,6 +4,7 @@ import { openScanner } from "./scanner.js";
 import { renderPanel } from "./panel.js";
 import { renderSettings } from "./settings.js";
 import { icon } from "./icons.js";
+import { setupPush, unregisterPush } from "./push.js";
 
 // ---------- utilidades ----------
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -97,7 +98,7 @@ function render() {
   $$("nav.tabs button[data-tab]").forEach((b) => (b.onclick = () => { ui.tab = b.dataset.tab; render(); window.scrollTo(0, 0); trySync({ maxAge: 60_000 }); }));
   $("#syncBtn").onclick = () => trySync({ force: true });
   $("#navHide").onclick = () => $("#menuBtn").click();
-  const doLogout = async () => { if (!confirm("¿Cerrar sesión?")) return; await logout(); ui.cart = []; render(); };
+  const doLogout = async () => { if (!confirm("¿Cerrar sesión?")) return; await unregisterPush(); await logout(); ui.cart = []; render(); };
   $("#logoutBtn").onclick = doLogout;
   $("#navOut").onclick = doLogout;
   $("#menuBtn").onclick = () => {
@@ -140,7 +141,7 @@ function renderLogin(app) {
   $("#lf").onsubmit = async (e) => {
     e.preventDefault();
     const btn = $("button", e.target); btn.disabled = true;
-    try { await login(e.target.u.value.trim(), e.target.p.value); ui.tab = null; render(); }
+    try { await login(e.target.u.value.trim(), e.target.p.value); ui.tab = null; render(); setupPush(onPush); }
     catch (err) { toast(err.status === 0 ? "No hay conexión con el servidor" : err.message, true); }
     finally { btn.disabled = false; }
   };
@@ -430,6 +431,13 @@ const VIEWS = {
   entregas: renderDeliveries, inventario: renderInventory, panel: renderPanel, ajustes: renderSettings,
 };
 
+// ---------- notificaciones ----------
+function onPush(n, tapped) {
+  trySync({ force: true });
+  if (tapped) { ui.tab = "solicitudes"; ui.reqFilter = "pendiente"; closeModal(); render(); }
+  else toast(n?.title || "Nueva solicitud");
+}
+
 // ---------- arranque ----------
 window.addEventListener("sync-rejected", (e) => toast("El servidor no aceptó: " + e.detail.join(" · "), true));
 // Al sincronizar en segundo plano: nunca se borra lo que se está escribiendo.
@@ -457,7 +465,7 @@ onChange(() => {
   }
   await splash;
   render();
-  if (S.token) trySync({ force: true });
+  if (S.token) { trySync({ force: true }); setupPush(onPush); }
 })();
 
 export { ui, logout };

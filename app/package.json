@@ -9,6 +9,7 @@
     "@capacitor/android": "^7.0.0",
     "@capacitor/cli": "^7.0.0",
     "@capacitor/core": "^7.0.0",
+    "@capacitor/push-notifications": "^7.0.7",
     "chart.js": "^4.4.0",
     "html5-qrcode": "^2.3.8",
     "xlsx": "^0.18.5"

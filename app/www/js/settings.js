@@ -2,6 +2,7 @@
 import { S, http, logout, refresh, trySync } from "./api.js";
 import { $, $$, esc, rerender, toast } from "./app.js";
 import { icon } from "./icons.js";
+import { unregisterPush } from "./push.js";
 
 // Secciones de Ajustes cerradas hasta que se tocan; se recuerda cuáles quedaron abiertas
 const openSecs = new Set();
@@ -16,7 +17,7 @@ export async function renderSettings(root) {
     <div class="row" style="margin-bottom:12px"><button class="btn alt" id="sync">Sincronizar ahora</button><button class="btn alt" id="out">Cerrar sesión</button></div>
     <div id="sbody"><div class="empty">Cargando…</div></div>`;
   $("#sync").onclick = () => trySync({ force: true });
-  $("#out").onclick = async () => { await logout(); rerender(); };
+  $("#out").onclick = async () => { await unregisterPush(); await logout(); rerender(); };
   let users;
   try { users = await http("GET", "/api/users"); }
   catch (e) { $("#sbody").innerHTML = `<div class="empty">${e.status === 0 ? "Los ajustes necesitan conexión a internet." : esc(e.message)}</div>`; return; }

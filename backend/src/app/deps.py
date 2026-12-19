@@ -15,6 +15,14 @@ def get_db(request: Request):
     return D1Database(request.scope["env"].DB)  # Cloudflare Worker
 
 
+def get_push(request: Request):
+    """Quién envía notificaciones: el de pruebas, o FCM si está configurado en Cloudflare."""
+    if getattr(request.app.state, "push", None) is not None:
+        return request.app.state.push
+    from .services.push import sender_from_env
+    return sender_from_env(request.scope.get("env"))
+
+
 def get_secret(request: Request) -> str:
     secret = getattr(request.app.state, "secret", None)
     if secret:
