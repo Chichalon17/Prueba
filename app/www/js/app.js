@@ -5,6 +5,7 @@ import { renderPanel } from "./panel.js";
 import { renderSettings } from "./settings.js";
 import { icon } from "./icons.js";
 import { setupPush, unregisterPush } from "./push.js";
+import { bioAvailable, bioForget, bioGetCredentials, bioSave, bioSaved, bioUser } from "./biometric.js";
 
 // ---------- utilidades ----------
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -125,11 +126,18 @@ export const rerender = render;
 function navOff() { try { return localStorage.getItem("nav_off") === "1"; } catch { return false; } }
 
 // ---------- login ----------
+let bioAutoTried = false;
 function renderLogin(app) {
+  // La huella se pide sola solo la primera vez que aparece esta pantalla al abrir la app
+  const autoBio = !bioAutoTried; bioAutoTried = true;
   document.body.classList.remove("has-nav", "nav-off");
   app.innerHTML = `
     <div class="login">
       <div class="brand"><img src="icons/logo.png" alt="Mineros Nicaragua"><div>Inventario de herramientas y materiales</div></div>
+      <div id="bioBox" class="hidden" style="margin-bottom:12px">
+        <button class="btn block" id="bioBtn" type="button">Entrar con huella</button>
+        <p class="muted small" style="text-align:center;margin:8px 0 0">o escribí tu usuario y contraseña</p>
+      </div>
       <form id="lf" class="card">
         <label>Usuario o cédula</label><input name="u" autocomplete="username" autocapitalize="none" required>
         <label>Contraseña</label><input name="p" type="password" autocomplete="current-password" required>
@@ -137,14 +145,46 @@ function renderLogin(app) {
         <button class="btn block">Entrar</button>
         <p class="muted small" style="text-align:center">La primera vez necesitás internet. Después la app funciona sin señal.</p>
       </form>
+      <p id="bioForgetBox" class="hidden" style="text-align:center"><button class="btn alt sm" id="bioForget" type="button">Dejar de usar la huella en este teléfono</button></p>
     </div>`;
+
+  const enter = async (u, p, fromBio) => {
+    await login(u, p);
+    ui.tab = null; render(); setupPush(onPush);
+    // Ofrecer la huella después de entrar con contraseña (solo en la APK)
+    if (!fromBio && (await bioAvailable()) && (!(await bioSaved()) || bioUser() !== u)) {
+      if (confirm("¿Querés entrar con tu huella la próxima vez?")) {
+        if (await bioSave(u, p)) toast("Listo: la próxima vez entrás con tu huella");
+      }
+    }
+  };
+
   $("#lf").onsubmit = async (e) => {
     e.preventDefault();
     const btn = $("button", e.target); btn.disabled = true;
-    try { await login(e.target.u.value.trim(), e.target.p.value); ui.tab = null; render(); setupPush(onPush); }
+    try { await enter(e.target.u.value.trim(), e.target.p.value, false); }
     catch (err) { toast(err.status === 0 ? "No hay conexión con el servidor" : err.message, true); }
     finally { btn.disabled = false; }
   };
+
+  const bioLogin = async () => {
+    const c = await bioGetCredentials();
+    if (!c) return;
+    try { await enter(c.username, c.password, true); }
+    catch (err) {
+      if (err.status === 401) { await bioForget(); toast("Tu contraseña cambió. Entrá con la contraseña nueva y volvé a activar la huella.", true); renderLogin(app); }
+      else toast(err.status === 0 ? "No hay conexión con el servidor" : err.message, true);
+    }
+  };
+
+  bioSaved().then((saved) => {
+    if (!saved || !$("#bioBox")) return;
+    $("#bioBox").classList.remove("hidden"); $("#bioForgetBox").classList.remove("hidden");
+    const u = bioUser(); if (u) $("#bioBtn").textContent = `Entrar con huella (${u})`;
+    $("#bioBtn").onclick = bioLogin;
+    $("#bioForget").onclick = async () => { await bioForget(); toast("Huella desactivada en este teléfono"); renderLogin(app); };
+    if (autoBio) bioLogin();  // al abrir la app, pide la huella directo
+  });
 }
 
 // ---------- catálogo (pedir) ----------
