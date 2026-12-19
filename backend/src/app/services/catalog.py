@@ -110,18 +110,29 @@ async def create_item(db, user_id: int, data: dict, client_id=None) -> int:
     stock = float(data.get("stock") or 0)
     if stock < 0:
         raise AppError(422, "La existencia no puede ser negativa")
+    pack_unit, pack_size = _check_pack(data.get("pack_unit"), data.get("pack_size"))
     new_id = await db.execute(
-        "INSERT INTO items (name, category_id, ubicacion_id, barcode, unit, stock, min_stock, default_returnable, condition_note, updated_at) "
-        "VALUES (?,?,?,?,?,?,?,?,?,?)",
+        "INSERT INTO items (name, category_id, ubicacion_id, barcode, unit, stock, min_stock, default_returnable, condition_note, "
+        "pack_unit, pack_size, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
         (name, data.get("category_id"), data.get("ubicacion_id"), barcode, data.get("unit") or "unidad", stock,
-         float(data.get("min_stock") or 0), 1 if data.get("default_returnable") else 0, data.get("condition_note"), now_iso()),
+         float(data.get("min_stock") or 0), 1 if data.get("default_returnable") else 0, data.get("condition_note"),
+         pack_unit, pack_size, now_iso()),
     )
     await db.batch([record_movement(type="alta_articulo", user_id=user_id, item_id=new_id, qty=stock,
                                     note=f"Alta: {name}", client_id=client_id)])
     return new_id
 
 
-EDITABLE = ("name", "category_id", "ubicacion_id", "barcode", "unit", "min_stock", "default_returnable", "condition_note", "photo_url")
+EDITABLE = ("name", "category_id", "ubicacion_id", "barcode", "unit", "min_stock", "default_returnable", "condition_note", "photo_url",
+            "pack_unit", "pack_size")
+
+
+def _check_pack(unit, size):
+    """Presentación: las dos cosas juntas o ninguna; tamaño mayor que cero."""
+    unit = (unit or "").strip() or None
+    if unit and not (size and size > 0):
+        raise AppError(422, "Indicá cuánto trae cada presentación (mayor que cero)")
+    return unit, (size if unit else None)
 
 
 async def update_item(db, user_id: int, item_id: int, data: dict):
@@ -132,6 +143,9 @@ async def update_item(db, user_id: int, item_id: int, data: dict):
         await _check_barcode(db, changes["barcode"], item_id)
     if "default_returnable" in changes:
         changes["default_returnable"] = 1 if changes["default_returnable"] else 0
+    if "pack_unit" in changes or "pack_size" in changes:
+        changes["pack_unit"], changes["pack_size"] = _check_pack(
+            changes.get("pack_unit", item.get("pack_unit")), changes.get("pack_size", item.get("pack_size")))
     if not changes:
         return
     sets = ", ".join(f"{k} = ?" for k in changes) + ", updated_at = ?"

@@ -347,16 +347,28 @@ function itemDetail(it) {
     <div class="muted">${esc(it.category || "")} · ${esc(ubic(it))}${it.barcode ? " · código " + esc(it.barcode) : ""}</div>
     <div class="grid2" style="margin-top:12px"><div class="card"><div class="muted small">Existencia</div><div class="stock" style="text-align:left;font-size:22px">${fmt(it.stock)} ${esc(it.unit)}</div></div>
     <div class="card"><div class="muted small">Disponible</div><div class="stock" style="text-align:left;font-size:22px">${fmt(it.available)}</div></div></div>
-    <label>Entrada de material (cantidad que llega)</label><div class="row"><input class="grow" type="number" min="0.01" step="any" id="entQty"><button class="btn" id="ent">Sumar</button></div>
+    <label>Entrada de material (cantidad que llega)</label><div class="row"><input class="grow" type="number" min="0.01" step="any" inputmode="decimal" id="entQty">
+      ${it.pack_unit ? `<select id="entMode" style="width:auto"><option value="u">${esc(it.unit)}</option><option value="p">${esc(it.pack_unit)} (${fmt(it.pack_size)} ${esc(it.unit)})</option></select>` : `<span class="muted">${esc(it.unit)}</span>`}
+      <button class="btn" id="ent">Sumar</button></div>
+    ${it.pack_unit ? `<div class="muted small" id="entHint">1 ${esc(it.pack_unit)} = ${fmt(it.pack_size)} ${esc(it.unit)}</div>` : ""}
     <label>Ajuste por conteo (existencia real)</label><div class="row"><input class="qty" type="number" min="0" step="any" id="adjQty" value="${it.stock}"><input class="grow" id="adjNote" placeholder="Motivo del ajuste"><button class="btn warn" id="adj">Ajustar</button></div>
     <div class="row" style="margin-top:16px"><button class="btn alt grow" id="edit">Editar</button><button class="btn danger" id="del">Dar de baja</button><button class="btn alt" id="close">Cerrar</button></div>`);
   const isTemp = it.id < 0;
   $("#close", sheet).onclick = closeModal;
+  const hint = $("#entHint", sheet);
+  if (hint) {
+    const upd = () => { const n = Number($("#entQty", sheet).value) || 0;
+      hint.textContent = $("#entMode", sheet).value === "p" && n ? `${fmt(n)} ${it.pack_unit} = ${fmt(n * it.pack_size)} ${it.unit}` : `1 ${it.pack_unit} = ${fmt(it.pack_size)} ${it.unit}`; };
+    $("#entQty", sheet).oninput = upd; $("#entMode", sheet).onchange = upd;
+  }
   $("#ent", sheet).onclick = async () => {
-    const qty = Number($("#entQty", sheet).value);
-    if (!(qty > 0)) return toast("Indicá la cantidad", true);
+    const n = Number($("#entQty", sheet).value);
+    if (!(n > 0)) return toast("Indicá la cantidad", true);
     if (isTemp) return toast("Sincronizá primero el artículo nuevo", true);
-    await act("stock_entry", { item_id: it.id, qty }); closeModal(); toast("Entrada registrada"); render();
+    const packs = it.pack_unit && $("#entMode", sheet).value === "p";
+    const qty = packs ? n * it.pack_size : n;
+    const note = packs ? `${fmt(n)} ${it.pack_unit} × ${fmt(it.pack_size)} ${it.unit}` : null;
+    await act("stock_entry", { item_id: it.id, qty, note }); closeModal(); toast(`Entrada registrada: ${fmt(qty)} ${it.unit}`); render();
   };
   $("#adj", sheet).onclick = async () => {
     const v = Number($("#adjQty", sheet).value), note = $("#adjNote", sheet).value.trim();
@@ -380,20 +392,29 @@ function itemForm(it, barcode = "") {
     <label>Código de barras</label><div class="row"><input class="grow" id="f_bar" value="${esc(v.barcode || "")}"><button class="btn alt" id="f_scan" title="Escanear código">${icon("camara")}<span>Escanear</span></button></div>
     <label>Categoría</label><select id="f_cat"><option value="">—</option>${S.snap.categories.map((c) => `<option value="${c.id}" ${v.category_id === c.id ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select>
     <label>Ubicación (locker / estante)</label><select id="f_ub"><option value="">—</option>${S.snap.ubicaciones.map((u) => `<option value="${u.id}" ${v.ubicacion_id === u.id ? "selected" : ""}>${esc(u.grupo)}${u.estante ? " · " + esc(u.estante) : ""}</option>`).join("")}</select>
-    <div class="grid2"><div><label>Unidad</label><input id="f_unit" value="${esc(v.unit)}"></div><div><label>Mínimo (alerta)</label><input id="f_min" type="number" min="0" step="any" value="${v.min_stock}"></div></div>
+    <div class="grid2"><div><label>Unidad (cómo se cuenta y se pide)</label><input id="f_unit" list="unidades" value="${esc(v.unit)}">
+      <datalist id="unidades">${["unidad", "metro", "pie", "rollo", "caja", "par", "litro", "galón", "kg", "libra"].map((u) => `<option value="${u}">`).join("")}</datalist></div><div><label>Mínimo (alerta)</label><input id="f_min" type="number" min="0" step="any" value="${v.min_stock}"></div></div>
+    <label>Presentación (opcional), ej. cable: 1 rollo = 100 metro</label>
+    <div class="row"><span class="muted">1</span><input id="f_pu" list="presentaciones" placeholder="rollo" style="flex:1" value="${esc(v.pack_unit || "")}">
+      <datalist id="presentaciones">${["rollo", "carrete", "caja", "bolsa", "paquete", "cubeta"].map((u) => `<option value="${u}">`).join("")}</datalist>
+      <span class="muted">=</span><input id="f_ps" type="number" min="0" step="any" inputmode="decimal" placeholder="100" style="width:90px" value="${v.pack_size ?? ""}"><span class="muted" id="f_pu_unit">${esc(v.unit)}</span></div>
     ${it ? "" : `<label>Existencia inicial</label><input id="f_stock" type="number" min="0" step="any" value="0">`}
     <label>Estado / nota</label><input id="f_note" value="${esc(v.condition_note || "")}" placeholder="ej. incompleto, usado">
     <div class="row" style="margin-top:12px"><input type="checkbox" id="f_ret" ${v.default_returnable ? "checked" : ""}><span>Se devuelve (herramienta)</span></div>
     <div class="row" style="margin-top:16px"><button class="btn grow" id="f_save">Guardar</button><button class="btn alt" id="f_cancel">Cancelar</button></div>`);
   $("#f_cancel", sheet).onclick = closeModal;
+  $("#f_unit", sheet).oninput = (e) => { $("#f_pu_unit", sheet).textContent = e.target.value || "unidad"; };
   $("#f_scan", sheet).onclick = () => openScanner((code) => { itemForm({ ...v, ...read(), barcode: code, id: it?.id }, code); }, true);
   const read = () => ({ name: $("#f_name", sheet).value.trim(), barcode: $("#f_bar", sheet).value.trim() || null,
     category_id: Number($("#f_cat", sheet).value) || null, ubicacion_id: Number($("#f_ub", sheet).value) || null,
     unit: $("#f_unit", sheet).value.trim() || "unidad", min_stock: Number($("#f_min", sheet).value) || 0,
+    pack_unit: $("#f_pu", sheet).value.trim() || null, pack_size: Number($("#f_ps", sheet).value) || null,
     condition_note: $("#f_note", sheet).value.trim() || null, default_returnable: $("#f_ret", sheet).checked });
   $("#f_save", sheet).onclick = async () => {
     const data = read();
     if (!data.name) return toast("El nombre es obligatorio", true);
+    if (data.pack_unit && !(data.pack_size > 0)) return toast("Indicá cuánto trae cada " + data.pack_unit, true);
+    if (!data.pack_unit) { data.pack_unit = it ? "" : null; data.pack_size = null; }
     if (data.barcode && S.snap.items.some((i) => i.barcode === data.barcode && i.id !== it?.id)) return toast("Ese código ya está asignado a otro artículo", true);
     if (it && it.id) {
       try { await http("PATCH", `/api/items/${it.id}`, data); await refresh(); closeModal(); toast("Artículo actualizado"); }

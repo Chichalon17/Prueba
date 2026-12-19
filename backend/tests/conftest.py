@@ -13,7 +13,7 @@ MIG = Path(__file__).resolve().parents[1] / "migrations"
 @pytest.fixture
 async def db():
     d = SqliteDatabase()
-    for f in ("0001_init.sql", "0003_cargos_cedula.sql"):
+    for f in ("0001_init.sql", "0003_cargos_cedula.sql", "0004_presentacion.sql"):
         await d.apply_schema((MIG / f).read_text(encoding="utf-8"))
     return d
 

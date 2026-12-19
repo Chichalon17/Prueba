@@ -278,3 +278,25 @@ async def test_inline_params_is_safe_and_equivalent(db, seed):
     import pytest
     with pytest.raises(ValueError):
         inline_params("SELECT ?, ?", (1,))
+
+
+async def test_cable_en_metros_con_rollos(client, h, seed):
+    r = await client.post("/api/items", json={"name": "Cable THHN #12", "unit": "metro", "stock": 50,
+                                              "pack_unit": "rollo", "pack_size": 100}, headers=h["enc"])
+    assert r.status_code == 201, r.text
+    iid = r.json()["id"]
+    it = await item(client, h["enc"], iid)
+    assert it["unit"] == "metro" and it["pack_unit"] == "rollo" and it["pack_size"] == 100
+    # entrada de 2 rollos = 200 m (la app convierte y manda metros)
+    it = (await client.post(f"/api/items/{iid}/entries", json={"qty": 200, "note": "2 rollo × 100 metro"}, headers=h["enc"])).json()
+    assert it["stock"] == 250
+    # pedir 12.5 m
+    rq = await new_req(client, h["juan"], seed, [{"item_id": iid, "qty": 12.5}])
+    await client.post(f"/api/requests/{rq['id']}/approve", json={}, headers=h["admin"])
+    await client.post(f"/api/requests/{rq['id']}/deliver", json={"quantities": {rq['lines'][0]['id']: 12.5}}, headers=h["enc"])
+    assert (await item(client, h["enc"], iid))["stock"] == 237.5
+    bad = await client.post("/api/items", json={"name": "X", "unit": "metro", "pack_unit": "rollo"}, headers=h["enc"])
+    assert bad.status_code == 422
+    # quitar la presentación
+    await client.patch(f"/api/items/{iid}", json={"pack_unit": ""}, headers=h["enc"])
+    assert (await item(client, h["enc"], iid))["pack_unit"] is None

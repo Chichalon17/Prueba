@@ -178,6 +178,8 @@ class ItemIn(BaseModel):
     min_stock: float = 0
     default_returnable: bool = False
     condition_note: Optional[str] = None
+    pack_unit: Optional[str] = None
+    pack_size: Optional[float] = None
     client_id: Optional[str] = None
 
 
@@ -191,6 +193,8 @@ class ItemPatch(BaseModel):
     default_returnable: Optional[bool] = None
     condition_note: Optional[str] = None
     photo_url: Optional[str] = None
+    pack_unit: Optional[str] = None
+    pack_size: Optional[float] = None
 
 
 class EntryIn(BaseModel):
